@@ -96,7 +96,7 @@ export default function LoginCard() {
           style={{ width: `min(${CARD_W}px, 100%)` }}
           className="relative"
         >
-          <div ref={ref} className="relative px-1 py-2 min-[820px]:rounded-[34px] min-[820px]:bg-[#1f1f1f] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
+          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[34px] min-[820px]:bg-[#1f1f1f] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
             <Outline w={size.w} h={size.h} />
             <span
               className="font-hand pointer-events-none absolute right-5 top-4 hidden rotate-[4deg] rounded-[10px_4px_10px_4px] border border-[#F0A4CC]/50 px-2 text-[15px] leading-5 text-[#F0A4CC]/80 min-[820px]:block"

@@ -19,14 +19,22 @@ type Def = { name: DoodleName; desk?: Desk; mob?: Mob }
 
 // each doodle has its own size; left and right zig-zag so it reads as a loose, hand-placed scatter
 const DEFS: Def[] = [
-  { name: 'Cap', desk: { side: -1, f: 0.4, y: 0.13, s: 0.72, rot: 12 } },
-  { name: 'Blob', desk: { side: -1, f: 0.72, y: 0.33, s: 1.15, rot: -4 }, mob: { x: 0.18, y: 0.08, s: 1.15, rot: -5 } },
-  { name: 'Pencil', desk: { side: -1, f: 0.28, y: 0.55, s: 0.8, rot: -6 } },
-  { name: 'Book', desk: { side: -1, f: 0.62, y: 0.78, s: 0.95, rot: -5 }, mob: { x: 0.84, y: 0.085, s: 0.85, rot: 6 } },
-  { name: 'Bulb', desk: { side: 1, f: 0.62, y: 0.12, s: 0.7, rot: 5 }, mob: { x: 0.85, y: 0.93, s: 0.75, rot: 4 } },
-  { name: 'Alarm', desk: { side: 1, f: 0.3, y: 0.32, s: 0.85, rot: 7 } },
-  { name: 'Calendar', desk: { side: 1, f: 0.74, y: 0.55, s: 0.8, rot: -5 } },
-  { name: 'Mug', desk: { side: 1, f: 0.4, y: 0.79, s: 0.75, rot: 4 }, mob: { x: 0.16, y: 0.93, s: 0.85, rot: -4 } },
+  // left side, top to bottom
+  { name: 'Cap', desk: { side: -1, f: 0.4, y: 0.08, s: 0.65, rot: 12 }, mob: { x: 0.5, y: 0.055, s: 0.8, rot: 8 } },
+  { name: 'Folder', desk: { side: -1, f: 0.82, y: 0.2, s: 0.75, rot: -5 } },
+  { name: 'Blob', desk: { side: -1, f: 0.45, y: 0.34, s: 1.1, rot: -4 }, mob: { x: 0.16, y: 0.08, s: 1.15, rot: -5 } },
+  { name: 'Pencil', desk: { side: -1, f: 0.82, y: 0.49, s: 0.75, rot: -8 } },
+  { name: 'Plane', desk: { side: -1, f: 0.3, y: 0.62, s: 0.65, rot: 6 } },
+  { name: 'Book', desk: { side: -1, f: 0.7, y: 0.75, s: 0.9, rot: -5 }, mob: { x: 0.85, y: 0.085, s: 0.85, rot: 6 } },
+  { name: 'Phones', desk: { side: -1, f: 0.3, y: 0.88, s: 0.7, rot: -6 } },
+  // right side
+  { name: 'Bulb', desk: { side: 1, f: 0.55, y: 0.08, s: 0.65, rot: 5 }, mob: { x: 0.85, y: 0.93, s: 0.75, rot: 4 } },
+  { name: 'Quiz', desk: { side: 1, f: 0.85, y: 0.2, s: 0.75, rot: 6 } },
+  { name: 'Alarm', desk: { side: 1, f: 0.35, y: 0.33, s: 0.85, rot: 7 } },
+  { name: 'Calendar', desk: { side: 1, f: 0.78, y: 0.48, s: 0.75, rot: -5 } },
+  { name: 'Exam', desk: { side: 1, f: 0.3, y: 0.62, s: 0.8, rot: -6 } },
+  { name: 'Calc', desk: { side: 1, f: 0.78, y: 0.75, s: 0.7, rot: 6 } },
+  { name: 'Mug', desk: { side: 1, f: 0.4, y: 0.88, s: 0.7, rot: 4 }, mob: { x: 0.16, y: 0.93, s: 0.85, rot: -4 } },
 ]
 
 export const DESKTOP_MIN = 820
@@ -122,6 +130,8 @@ export default function LoginBackground() {
       const p = ptr.current
       if (p.on && p.until && now > p.until) p.on = false
       const R = mobile ? 120 : 150
+      // protected zone: the form (plus a margin) is off limits, even when pushed by the mouse
+      const fr = document.querySelector('[data-form]')?.getBoundingClientRect()
       for (const it of items.current) {
         if (!it.el) continue
         const cx = it.hx + it.ox
@@ -144,6 +154,20 @@ export default function LoginBackground() {
         it.vy += ay * dt
         it.ox += it.vx * dt
         it.oy += it.vy * dt
+        if (fr) {
+          const m = it.size * 0.52 + 12
+          const L = fr.left - m, Rr = fr.right + m, T = fr.top - m, B = fr.bottom + m
+          const x = it.hx + it.ox
+          const y = it.hy + it.oy
+          if (x > L && x < Rr && y > T && y < B) {
+            const dl = x - L, dr = Rr - x, dtp = y - T, db = B - y
+            const mn = Math.min(dl, dr, dtp, db)
+            if (mn === dl) { it.ox -= dl; it.vx = Math.min(it.vx, 0) }
+            else if (mn === dr) { it.ox += dr; it.vx = Math.max(it.vx, 0) }
+            else if (mn === dtp) { it.oy -= dtp; it.vy = Math.min(it.vy, 0) }
+            else { it.oy += db; it.vy = Math.max(it.vy, 0) }
+          }
+        }
         if (near) {
           it.calmAt = now + 1700
           if (!it.awake) {

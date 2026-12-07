@@ -77,11 +77,11 @@ export function Blob() {
           {dot(62, 56, 3.4)}
         </g>
         {line('M47 66 Q 52 71 57 66', 2.2)}
-        <g color="#F0A4CC">
+        <g color="#a98a9d">
           {line('M33 63 l6 0 M69 63 l6 0', 2.4)}
         </g>
       </g>
-      <g className="a-bubble" color="#F0A4CC">
+      <g className="a-bubble" color="#a98a9d">
         <Ds d={bubble} />
         <text x="67" y="22" textAnchor="middle" fontFamily={HAND} fontSize="17" fontWeight="700" fill="currentColor">
           salut !
@@ -109,11 +109,11 @@ export function Book() {
         <path d="M50 33 C 62 27, 78 27, 90 31 L 90 76 C 78 71, 62 71, 50 78 Z" fill="#1a1a1a" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {line('M60 46 L 80 45 M60 56 L 80 55 M60 66 L 76 65', 1.8)}
       </g>
-      <g color="#F0A4CC">
+      <g color="#a98a9d">
         {line('M64 80 L 64 96 L 69 91 L 74 96 L 74 78', 2.2)}
       </g>
       {line('M26 79 L 22 90 M36 78 L 38 90', 2.4)}
-      <g className="a-look" color="#A8BC76">
+      <g className="a-look" color="#98a383">
         <Ds d={glassL} />
         <Ds d={glassR} />
         {line('M49 49 Q 50 47 51 49', 2)}
@@ -142,7 +142,7 @@ export function Mug() {
       <Ds d={mugBody} />
       <Ds d={mugRim} />
       <Ds d={mugHandle} />
-      <g color="#A8BC76">
+      <g color="#98a383">
         <text x="45" y="74" textAnchor="middle" fontFamily={HAND} fontSize="13" fontWeight="700" fill="currentColor" transform="rotate(-3 45 70)">
           lundi...
         </text>
@@ -179,10 +179,10 @@ export function Alarm() {
         {line('M50 56 L 61 63', 2.6)}
         {dot(50, 56, 2.6)}
       </g>
-      <g color="#F0A4CC">
+      <g color="#a98a9d">
         {line('M2 50 L 10 50 M0 60 L 8 60 M3 70 L 10 70', 2.2)}
       </g>
-      <g className="a-sweat" color="#95BAE8">
+      <g className="a-sweat" color="#8499b3">
         <path d="M91 40 C 87 46, 86 50, 91 53 C 96 50, 95 46, 91 40 Z" stroke="currentColor" strokeWidth={2} fill="none" strokeLinejoin="round" />
       </g>
     </Svg>
@@ -208,10 +208,10 @@ export function Calendar() {
         <g key={`${x}-${y}`}>{line(`M${x - 4} ${y - 4} L ${x + 4} ${y + 4} M${x + 4} ${y - 4} L ${x - 4} ${y + 4}`, 1.8)}</g>
       ))}
       {line('M70 61 L 82 61', 1.8)}
-      <g className="a-circle" color="#F0A4CC">
+      <g className="a-circle" color="#a98a9d">
         <Ds d={calCircle} />
       </g>
-      <text x="76" y="77" style={{ fill: '#F0A4CC' }} textAnchor="middle" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
+      <text x="76" y="77" style={{ fill: '#a98a9d' }} textAnchor="middle" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
         !
       </text>
     </Svg>
@@ -258,7 +258,7 @@ export function Bulb() {
         {line('M55 46 L 62 45', 2.4)}
       </g>
       {line('M44 56 Q 50 61 56 56', 2.2)}
-      <g color="#F0A4CC">
+      <g color="#a98a9d">
         {line('M78 66 l0 10 M73 71 l10 0', 2.2)}
         {line('M20 70 l0 7 M16.5 73.5 l7 0', 2)}
       </g>
@@ -285,12 +285,12 @@ export function Pencil() {
         {line('M51 51 Q 55 54 59 51', 2.1)}
         {line('M42 58 Q 46 56 50 58', 2)}
       </g>
-      <g color="#F0A4CC" transform="rotate(-18 50 50)">
+      <g color="#a98a9d" transform="rotate(-18 50 50)">
         {line('M10 42 C 6 24, 22 14, 36 16 C 30 22, 28 32, 30 40', 2.2)}
         {dot(36, 16, 3.6)}
         {line('M8 41 L 32 40', 2.6)}
       </g>
-      <g className="a-zzz" color="#95BAE8">
+      <g className="a-zzz" color="#8499b3">
         <text x="62" y="30" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
           z
         </text>
@@ -302,5 +302,135 @@ export function Pencil() {
   )
 }
 
-export const DOODLES = { Blob, Book, Mug, Alarm, Calendar, Cap, Bulb, Pencil } as const
+// ------------------------------------------------------------ folder with peeking eyes (Files)
+const folder = P(g.path('M10 36 L 38 36 L 46 44 L 90 44 L 90 84 L 10 84 Z', base(101, { roughness: 1.3 })))
+const folderFill = P(g.path('M14 58 L 86 58 L 86 80 L 14 80 Z', base(102, { ...hatch, stroke: 'none', hachureGap: 7 })))
+const eyeL = P(g.circle(60, 32, 14, base(103, { roughness: 0.9, strokeWidth: 2 })))
+const eyeR = P(g.circle(78, 32, 14, base(104, { roughness: 0.9, strokeWidth: 2 })))
+
+export function Folder() {
+  return (
+    <Svg>
+      <g className="a-look">
+        <Ds d={eyeL} />
+        <Ds d={eyeR} />
+        {dot(61, 33, 3)}
+        {dot(79, 33, 3)}
+      </g>
+      <Ds d={folderFill} o={0.25} />
+      <path d="M10 37 L 38 37 L 46 45 L 90 45 L 90 84 L 10 84 Z" fill="#1a1a1a" fillOpacity={0.92} stroke="none" />
+      <Ds d={folder} />
+      {line('M10 56 L 90 56', 2)}
+    </Svg>
+  )
+}
+
+// ------------------------------------------------------------ headphones (recordings)
+const band = P(g.path('M20 62 C 16 14, 84 14, 80 62', base(111)))
+const cupL = P(g.rectangle(12, 56, 17, 28, base(112, { roughness: 1.2 })))
+const cupR = P(g.rectangle(71, 56, 17, 28, base(113, { roughness: 1.2 })))
+const cupFill = P(g.rectangle(14, 60, 13, 20, base(114, { ...hatch, stroke: 'none', hachureGap: 5 })))
+const cupFill2 = P(g.rectangle(73, 60, 13, 20, base(115, { ...hatch, stroke: 'none', hachureGap: 5 })))
+
+export function Phones() {
+  return (
+    <Svg>
+      <g className="a-bob">
+        <Ds d={band} />
+        <Ds d={cupFill} o={0.4} />
+        <Ds d={cupFill2} o={0.4} />
+        <Ds d={cupL} />
+        <Ds d={cupR} />
+      </g>
+      <g className="a-zzz">
+        {line('M44 78 L 44 50 L 60 46 L 60 72', 2.2)}
+        <ellipse cx="40" cy="79" rx="5" ry="3.6" fill="currentColor" />
+        <ellipse cx="56" cy="73" rx="5" ry="3.6" fill="currentColor" />
+      </g>
+    </Svg>
+  )
+}
+
+// ------------------------------------------------------------ exam paper with a smug A+
+const sheet = P(g.path('M22 10 L 66 10 L 80 24 L 80 90 L 22 90 Z', base(121, { roughness: 1.3 })))
+const aCircle = P(g.ellipse(50, 44, 40, 28, base(122, { roughness: 1.5 })))
+
+export function Exam() {
+  return (
+    <Svg>
+      <Ds d={sheet} />
+      {line('M66 10 L 66 24 L 80 24', 2)}
+      <text x="50" y="53" textAnchor="middle" fontFamily={HAND} fontSize="30" fontWeight="700" fill="currentColor" transform="rotate(-8 50 44)">
+        A+
+      </text>
+      <g className="a-circle">
+        <Ds d={aCircle} />
+      </g>
+      {line('M32 68 L 70 68 M32 76 L 58 76', 2)}
+      <g className="a-bob">{line('M70 78 Q 74 82 78 78', 2)}</g>
+    </Svg>
+  )
+}
+
+// ------------------------------------------------------------ Sigma quiz flashcard
+const cardBack = P(g.rectangle(18, 26, 70, 52, base(131, { roughness: 1.3 })))
+const cardFront = P(g.rectangle(10, 20, 70, 52, base(132, { roughness: 1.3 })))
+
+export function Quiz() {
+  return (
+    <Svg>
+      <g transform="rotate(7 50 50)">
+        <Ds d={cardBack} o={0.6} />
+      </g>
+      <g className="a-bubble">
+        <path d="M10 20 L 80 20 L 80 72 L 10 72 Z" fill="#1a1a1a" stroke="none" />
+        <Ds d={cardFront} />
+        <text x="45" y="62" textAnchor="middle" fontFamily={HAND} fontSize="46" fontWeight="700" fill="currentColor">
+          ?
+        </text>
+      </g>
+      <g className="a-rays">{line('M88 12 l0 10 M83 17 l10 0', 2.2)}</g>
+    </Svg>
+  )
+}
+
+// ------------------------------------------------------------ paper plane (ShareIt)
+const plane = P(g.polygon([[34, 52], [92, 18], [62, 84], [52, 62]], base(141, { roughness: 1.2 })))
+
+export function Plane() {
+  return (
+    <Svg>
+      <path d="M6 88 C 8 64, 28 80, 24 62" stroke="currentColor" strokeWidth={2} strokeDasharray="1 7" strokeLinecap="round" fill="none" />
+      <g className="a-hop">
+        <Ds d={plane} />
+        {line('M52 62 L 92 18 M52 62 L 56 76', 2)}
+      </g>
+    </Svg>
+  )
+}
+
+// ------------------------------------------------------------ calculator with a face
+const calc = P(g.rectangle(22, 8, 56, 84, base(151, { roughness: 1.2 })))
+const screen = P(g.rectangle(30, 16, 40, 22, base(152, { roughness: 1, strokeWidth: 2 })))
+
+export function Calc() {
+  const keys = [[36, 52], [50, 52], [64, 52], [36, 66], [50, 66], [64, 66], [36, 80], [50, 80]]
+  return (
+    <Svg>
+      <Ds d={calc} />
+      <Ds d={screen} />
+      <g className="a-blink">
+        {dot(42, 25, 2.6)}
+        {dot(58, 25, 2.6)}
+      </g>
+      {line('M46 32 Q 50 35 54 32', 2)}
+      {keys.map(([x, y]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r={3.6} stroke="currentColor" strokeWidth={1.8} fill="none" />
+      ))}
+      {line('M60 77 L 68 77 M60 83 L 68 83', 2)}
+    </Svg>
+  )
+}
+
+export const DOODLES = { Blob, Book, Mug, Alarm, Calendar, Cap, Bulb, Pencil, Folder, Phones, Exam, Quiz, Plane, Calc } as const
 export type DoodleName = keyof typeof DOODLES
