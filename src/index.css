@@ -75,3 +75,27 @@ body {
 /* card: soft, no hard shadow */
 .hide-scroll { scrollbar-width: none; }
 .hide-scroll::-webkit-scrollbar { display: none; }
+
+/* ---- login form: notebook page + sketched icons ---- */
+@media (min-width: 820px) {
+  .page {
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(149, 186, 232, 0.06) 31px 32px);
+    background-position: 0 44px;
+  }
+}
+.sk .ico-draw path { stroke-dasharray: 90; stroke-dashoffset: 0; }
+.sk:hover .ico-draw path { animation: d-draw2 0.9s ease-out 1; }
+.sk:hover .ico-swirl { animation: d-swirl 1.1s ease-in-out 1; transform-origin: 20px 23px; }
+.sk:hover .ico-info { animation: d-spin 0.8s ease-in-out 1; }
+.sk:hover .ico-shy { animation: d-shytilt 1s ease-in-out 1; }
+.sk:hover .ico-eyes { animation: d-shyeyes 1s ease-in-out 1; }
+.sk:hover .arrow { transform: translateX(3px); }
+.arrow { transition: transform 0.2s ease; }
+@keyframes d-draw2 { 0% { stroke-dashoffset: 90; } 100% { stroke-dashoffset: 0; } }
+@keyframes d-swirl { 0%,100% { transform: rotate(0) } 40% { transform: rotate(-14deg) scale(1.06) } 70% { transform: rotate(6deg) } }
+@keyframes d-shytilt { 0%,100% { transform: rotate(0) } 35% { transform: rotate(-10deg) } 70% { transform: rotate(6deg) } }
+@keyframes d-shyeyes { 0%,100% { transform: translate(0,0) } 30%,60% { transform: translate(-3px,3px) } }
+.ico-info { transform-box: fill-box; transform-origin: center; }
+.ico-shy { transform-box: fill-box; transform-origin: center; }
+.ico-eyes { transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .sk * { animation: none !important; } }

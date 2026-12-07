@@ -178,6 +178,9 @@ export default function LoginBackground() {
           it.awake = false
           it.el.classList.remove('awake')
         }
+        // no room (e.g. short phone, form fills the screen): hide instead of spilling off screen
+        const gone = it.hy + it.oy < it.size * 0.45 || it.hy + it.oy > window.innerHeight - it.size * 0.45
+        it.el.style.visibility = gone ? 'hidden' : 'visible'
         // phones: a very slow float so the page does not feel dead
         const t = now / 1000
         const fx = mobile && !reduce ? Math.sin(t * 0.55 + it.phase) * 5 : 0
