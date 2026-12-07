@@ -1,0 +1,6 @@
+node_modules
+dist
+shot-*.png
+crop-*.png
+probe.mjs
+nohup.out
