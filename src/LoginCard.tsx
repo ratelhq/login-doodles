@@ -139,8 +139,8 @@ export default function LoginCard() {
           style={{ width: `min(${CARD_W}px, 100%)` }}
           className="relative"
         >
-          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[28px] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
-            <Sketch paper className="hidden min-[820px]:block" color="var(--blue)" seed={5} r={26} rough={1} width={1.6} opacity={0.85} />
+          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[28px] min-[820px]:bg-[var(--card)] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
+            <Sketch className="hidden min-[820px]:block" color="var(--blue)" seed={5} r={26} rough={1} width={1.6} opacity={0.85} />
             <button
               role="switch"
               aria-checked={theme === 'dark'}
