@@ -109,6 +109,7 @@ export function PaperPlane({ className }: { className?: string }) {
           strokeDasharray="1 7"
           fill="none"
           opacity={0.7}
+          style={{ animation: 'doodle-trail 1.6s linear infinite' }}
         />
         <Ds d={planeBody} />
         <Ds d={planeFold} />
@@ -156,8 +157,12 @@ export function Coffee({ className }: { className?: string }) {
       <Ds d={coffeeRim} />
       <Ds d={coffeeHandle} />
       <Ds d={coffeeSaucer} />
-      <Ds d={coffeeSteam1} />
-      <Ds d={coffeeSteam2} />
+      <g style={{ animation: 'doodle-steam 3s ease-in-out infinite alternate' }}>
+        <Ds d={coffeeSteam1} />
+      </g>
+      <g style={{ animation: 'doodle-steam 3s ease-in-out infinite alternate', animationDelay: '1.1s' }}>
+        <Ds d={coffeeSteam2} />
+      </g>
       <path d="M42 58 q 3.5 -4.5 7 0" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" fill="none" />
       <path d="M54 58 q 3.5 -4.5 7 0" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" fill="none" />
     </Svg>
@@ -196,8 +201,12 @@ export function Clock({ className }: { className?: string }) {
       {clockTicks.map((t, i) => (
         <Ds key={i} d={t} />
       ))}
-      <Ds d={clockHandH} />
-      <Ds d={clockHandM} />
+      <g className="anim-vb" style={{ transformOrigin: '50px 52px', animation: 'doodle-spin 240s linear infinite' }}>
+        <Ds d={clockHandH} />
+      </g>
+      <g className="anim-vb" style={{ transformOrigin: '50px 52px', animation: 'doodle-spin 48s linear infinite' }}>
+        <Ds d={clockHandM} />
+      </g>
       <circle cx={50} cy={52} r={2.4} fill="currentColor" />
       <Eyes x1={43} x2={57} y={66} r={1.9} />
       <Smile x={50} y={70} w={8} />
@@ -214,8 +223,10 @@ export function GradCap({ className }: { className?: string }) {
     <Svg className={className}>
       <Ds d={capHead} />
       <Ds d={capBoard} />
-      <Ds d={capTassel} />
-      <circle cx={90} cy={65} r={2.8} fill="currentColor" />
+      <g className="anim-vb" style={{ transformOrigin: '90px 42px', animation: 'doodle-swing 4.5s ease-in-out infinite' }}>
+        <Ds d={capTassel} />
+        <circle cx={90} cy={65} r={2.8} fill="currentColor" />
+      </g>
     </Svg>
   )
 }
@@ -304,7 +315,9 @@ const bulbRay5 = P(g.line(82, 44, 90, 44, base(127)))
 export function Bulb({ className }: { className?: string }) {
   return (
     <Svg className={className}>
-      <Ds d={bulbRay1} /><Ds d={bulbRay2} /><Ds d={bulbRay3} /><Ds d={bulbRay4} /><Ds d={bulbRay5} />
+      <g style={{ animation: 'doodle-blink 2.8s ease-in-out infinite' }}>
+        <Ds d={bulbRay1} /><Ds d={bulbRay2} /><Ds d={bulbRay3} /><Ds d={bulbRay4} /><Ds d={bulbRay5} />
+      </g>
       <Ds d={bulbGlass} />
       <Ds d={bulbBase} />
       <Eyes x1={44} x2={56} y={40} r={2} />
@@ -325,7 +338,9 @@ export function Bell({ className }: { className?: string }) {
       <Ds d={bellSoundR} />
       <Ds d={bellKnob} />
       <Ds d={bellBody} />
-      <circle cx={50} cy={74} r={4} fill="currentColor" />
+      <g style={{ animation: 'doodle-clapper 1.2s ease-in-out infinite' }}>
+        <circle cx={50} cy={74} r={4} fill="currentColor" />
+      </g>
       <Eyes x1={44} x2={56} y={48} r={2} />
       <Smile x={50} y={55} w={10} />
     </Svg>
@@ -383,7 +398,9 @@ const trophySpark3 = P(g.line(66, 20, 70, 14, base(169)))
 export function Trophy({ className }: { className?: string }) {
   return (
     <Svg className={className}>
-      <Ds d={trophySpark1} /><Ds d={trophySpark2} /><Ds d={trophySpark3} />
+      <g style={{ animation: 'doodle-blink 3.4s ease-in-out infinite' }}>
+        <Ds d={trophySpark1} /><Ds d={trophySpark2} /><Ds d={trophySpark3} />
+      </g>
       <Ds d={trophyHandleL} />
       <Ds d={trophyHandleR} />
       <Ds d={trophyCup} />

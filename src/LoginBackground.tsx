@@ -55,7 +55,7 @@ const drift = (dx: number, dy: number, rot: number, dur: number, delay: number):
 const MARKS: MarkSpec[] = [
   // the pencil leads: near layer, team blue, slow confident sway
   { id: 'pencil', Shape: Pencil, left: 8, top: 15, size: 150, depth: 2, tone: 'blue', opacity: 0.95,
-    motion: drift(14, 24, 6, 19, 0) },
+    motion: { x: [0, 12, 5, 16, 0, -13, -6, -16, 0], y: [0, -20, -8, -26, 4, 10, 16, -6, 0], rotate: [0, 5, 2, 7, 0, -6, -2, -7, 0], dur: 19, delay: 0 } },
   // the paper plane rides a long curved glide and tumbles gently
   { id: 'plane', Shape: PaperPlane, left: 72, top: 9, size: 140, depth: 2, tone: 'ink', opacity: 0.85,
     motion: { x: [0, 44, 10, -30, 0], y: [0, -18, 14, 6, 0], rotate: [0, -10, 4, 14, 0], dur: 30, delay: 0.8 } },
@@ -118,7 +118,7 @@ const TONE: Record<MarkSpec['tone'], string> = {
 
 const PARALLAX = [8, 18, 32]
 
-function Mark({ spec, mx, my, enterDelay }: { spec: MarkSpec; mx: MotionValue<number>; my: MotionValue<number>; enterDelay: number }) {
+function Mark({ spec, mx, my, enterDelay, boundsRef }: { spec: MarkSpec; mx: MotionValue<number>; my: MotionValue<number>; enterDelay: number; boundsRef: React.RefObject<HTMLDivElement | null> }) {
   const p = PARALLAX[spec.depth]
   const x = useTransform(mx, (v) => v * p)
   const y = useTransform(my, (v) => v * p)
@@ -140,13 +140,14 @@ function Mark({ spec, mx, my, enterDelay }: { spec: MarkSpec; mx: MotionValue<nu
           animate={{ opacity: spec.opacity, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 60, damping: 14, delay: enterDelay }}
           drag
+          dragConstraints={boundsRef}
           dragMomentum
-          dragElastic={0.18}
-          dragTransition={{ bounceStiffness: 220, bounceDamping: 18 }}
+          dragElastic={0.45}
+          dragTransition={{ bounceStiffness: 300, bounceDamping: 12 }}
           whileHover={{ scale: 1.16, rotate: 5, opacity: Math.min(1, spec.opacity + 0.25) }}
           whileTap={{ scale: 0.94 }}
           whileDrag={{ scale: 1.1, zIndex: 40, opacity: 1 }}
-          className={`cursor-grab active:cursor-grabbing ${TONE[spec.tone]}`}
+          className={`cursor-grab active:cursor-grabbing touch-none ${TONE[spec.tone]}`}
           style={{ width: spec.size, height: spec.size, willChange: 'transform, opacity' }}
         >
           <spec.Shape className="h-full w-full" />
@@ -209,7 +210,7 @@ export default function LoginBackground() {
     >
       <motion.div className="absolute inset-0" style={{ background: sheen }} />
       {MARKS.map((m, i) => (
-        <Mark key={m.id} spec={m} mx={mx} my={my} enterDelay={0.12 + i * 0.09} />
+        <Mark key={m.id} spec={m} mx={mx} my={my} enterDelay={0.12 + i * 0.09} boundsRef={ref} />
       ))}
       {NOTES.map((n) => (
         <Note key={n.id} note={n} mx={mx} my={my} />
