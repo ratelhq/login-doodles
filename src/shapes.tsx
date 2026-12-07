@@ -63,6 +63,9 @@ const blobBody = P(g.path('M18 72 C 10 44, 28 30, 50 30 C 74 30, 90 48, 84 70 C 
 const blobHatch = P(g.path('M24 70 C 20 52, 32 38, 50 38 C 68 38, 80 52, 77 68 C 70 80, 32 80, 24 70 Z', base(22, { ...hatch, stroke: 'none', hachureGap: 7 })))
 const bubble = P(g.path('M44 4 C 62 0, 96 2, 98 16 C 100 30, 74 32, 66 30 L 58 38 L 58 29 C 46 28, 34 24, 36 14 C 36 8, 40 5, 44 4 Z', base(23, { roughness: 1.3, strokeWidth: 2 })))
 
+const capT = P(g.polygon([[30, 36], [56, 25], [84, 36], [56, 47]], base(24, { roughness: 1.1, strokeWidth: 2 })))
+const capB = P(g.path('M42 42 L 42 50 C 50 55, 62 55, 70 50 L 70 42', base(25, { roughness: 1, strokeWidth: 2 })))
+
 export function Blob() {
   return (
     <Svg>
@@ -74,10 +77,11 @@ export function Blob() {
           {dot(62, 56, 3.4)}
         </g>
         {line('M47 66 Q 52 71 57 66', 2.2)}
-        {/* tiny cheek sparkle: it is an AI after all */}
-        {line('M80 40 l0 8 M76 44 l8 0', 2)}
+        <g color="#F0A4CC">
+          {line('M33 63 l6 0 M69 63 l6 0', 2.4)}
+        </g>
       </g>
-      <g className="a-bubble">
+      <g className="a-bubble" color="#F0A4CC">
         <Ds d={bubble} />
         <text x="67" y="22" textAnchor="middle" fontFamily={HAND} fontSize="17" fontWeight="700" fill="currentColor">
           salut !
@@ -105,7 +109,11 @@ export function Book() {
         <path d="M50 33 C 62 27, 78 27, 90 31 L 90 76 C 78 71, 62 71, 50 78 Z" fill="#1a1a1a" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {line('M60 46 L 80 45 M60 56 L 80 55 M60 66 L 76 65', 1.8)}
       </g>
-      <g className="a-look">
+      <g color="#F0A4CC">
+        {line('M64 80 L 64 96 L 69 91 L 74 96 L 74 78', 2.2)}
+      </g>
+      {line('M26 79 L 22 90 M36 78 L 38 90', 2.4)}
+      <g className="a-look" color="#A8BC76">
         <Ds d={glassL} />
         <Ds d={glassR} />
         {line('M49 49 Q 50 47 51 49', 2)}
@@ -134,10 +142,14 @@ export function Mug() {
       <Ds d={mugBody} />
       <Ds d={mugRim} />
       <Ds d={mugHandle} />
+      <g color="#A8BC76">
+        <text x="45" y="74" textAnchor="middle" fontFamily={HAND} fontSize="13" fontWeight="700" fill="currentColor" transform="rotate(-3 45 70)">
+          lundi...
+        </text>
+      </g>
       <g className="a-droop">
-        {line('M33 58 Q 37 62 41 58', 2.2)}
-        {line('M50 58 Q 54 62 58 58', 2.2)}
-        {line('M40 71 Q 46 66 52 71', 2.2)}
+        {line('M33 56 Q 37 60 41 56', 2.2)}
+        {line('M50 56 Q 54 60 58 56', 2.2)}
       </g>
       {line('M20 92 L 70 92', 2)}
     </Svg>
@@ -167,7 +179,10 @@ export function Alarm() {
         {line('M50 56 L 61 63', 2.6)}
         {dot(50, 56, 2.6)}
       </g>
-      <g className="a-sweat">
+      <g color="#F0A4CC">
+        {line('M2 50 L 10 50 M0 60 L 8 60 M3 70 L 10 70', 2.2)}
+      </g>
+      <g className="a-sweat" color="#95BAE8">
         <path d="M91 40 C 87 46, 86 50, 91 53 C 96 50, 95 46, 91 40 Z" stroke="currentColor" strokeWidth={2} fill="none" strokeLinejoin="round" />
       </g>
     </Svg>
@@ -193,10 +208,10 @@ export function Calendar() {
         <g key={`${x}-${y}`}>{line(`M${x - 4} ${y - 4} L ${x + 4} ${y + 4} M${x + 4} ${y - 4} L ${x - 4} ${y + 4}`, 1.8)}</g>
       ))}
       {line('M70 61 L 82 61', 1.8)}
-      <g className="a-circle">
+      <g className="a-circle" color="#F0A4CC">
         <Ds d={calCircle} />
       </g>
-      <text x="76" y="77" textAnchor="middle" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
+      <text x="76" y="77" style={{ fill: '#F0A4CC' }} textAnchor="middle" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
         !
       </text>
     </Svg>
@@ -243,6 +258,10 @@ export function Bulb() {
         {line('M55 46 L 62 45', 2.4)}
       </g>
       {line('M44 56 Q 50 61 56 56', 2.2)}
+      <g color="#F0A4CC">
+        {line('M78 66 l0 10 M73 71 l10 0', 2.2)}
+        {line('M20 70 l0 7 M16.5 73.5 l7 0', 2)}
+      </g>
     </Svg>
   )
 }
@@ -266,7 +285,12 @@ export function Pencil() {
         {line('M51 51 Q 55 54 59 51', 2.1)}
         {line('M42 58 Q 46 56 50 58', 2)}
       </g>
-      <g className="a-zzz">
+      <g color="#F0A4CC" transform="rotate(-18 50 50)">
+        {line('M10 42 C 6 24, 22 14, 36 16 C 30 22, 28 32, 30 40', 2.2)}
+        {dot(36, 16, 3.6)}
+        {line('M8 41 L 32 40', 2.6)}
+      </g>
+      <g className="a-zzz" color="#95BAE8">
         <text x="62" y="30" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
           z
         </text>

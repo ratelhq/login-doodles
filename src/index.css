@@ -16,13 +16,18 @@ body {
 
 /* ---- doodles: one ink color, soft fade-in, nothing moves on its own ---- */
 .doodle {
-  color: rgba(222, 218, 206, 0.5);
+  color: rgba(149, 186, 232, 0.82);
   opacity: 0;
   animation: doodle-in 0.9s ease-out 0.2s forwards;
-  transition: color 0.35s ease;
+  transition: filter 0.35s ease;
   will-change: transform;
 }
-.doodle.awake { color: rgba(238, 234, 222, 0.92); }
+/* Class Organizer team colors (dark theme pastels): blue, olive, rose */
+.doodle-blob, .doodle-cap, .doodle-alarm { color: #95BAE8; }
+.doodle-book, .doodle-bulb, .doodle-mug { color: #A8BC76; }
+.doodle-pencil, .doodle-calendar { color: #F0A4CC; }
+.doodle { opacity: 0; }
+.doodle.awake { filter: brightness(1.18); }
 @keyframes doodle-in { to { opacity: 1; } }
 
 .doodle [class*='a-'] { transform-box: fill-box; transform-origin: center; }

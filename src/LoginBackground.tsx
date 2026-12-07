@@ -12,19 +12,21 @@ import { DOODLES, type DoodleName } from './shapes'
  * - Phone: a few doodles, a very slow drift, tap one to wake it.
  */
 
-type Desk = { side: -1 | 1; u: number; y: number; s: number; rot: number }
+// f: how far from the card edge toward the screen edge (0..1); y: viewport fraction
+type Desk = { side: -1 | 1; f: number; y: number; s: number; rot: number }
 type Mob = { x: number; y: number; s: number; rot: number }
 type Def = { name: DoodleName; desk?: Desk; mob?: Mob }
 
+// each doodle has its own size; left and right zig-zag so it reads as a loose, hand-placed scatter
 const DEFS: Def[] = [
-  { name: 'Blob', desk: { side: -1, u: -0.15, y: 0.3, s: 1.2, rot: -4 }, mob: { x: 0.17, y: 0.075, s: 1.15, rot: -5 } },
-  { name: 'Book', desk: { side: -1, u: -0.7, y: 0.67, s: 1.05, rot: -6 }, mob: { x: 0.85, y: 0.085, s: 1, rot: 6 } },
-  { name: 'Cap', desk: { side: -1, u: 0.45, y: 0.1, s: 0.95, rot: 9 } },
-  { name: 'Pencil', desk: { side: -1, u: 0.35, y: 0.88, s: 1.05, rot: -3 } },
-  { name: 'Bulb', desk: { side: 1, u: -0.35, y: 0.11, s: 0.95, rot: 5 }, mob: { x: 0.84, y: 0.935, s: 1, rot: 4 } },
-  { name: 'Alarm', desk: { side: 1, u: 0.5, y: 0.34, s: 1, rot: 7 } },
-  { name: 'Calendar', desk: { side: 1, u: -0.55, y: 0.58, s: 1, rot: -5 } },
-  { name: 'Mug', desk: { side: 1, u: 0.35, y: 0.82, s: 1, rot: 4 }, mob: { x: 0.16, y: 0.93, s: 1, rot: -4 } },
+  { name: 'Cap', desk: { side: -1, f: 0.4, y: 0.13, s: 0.72, rot: 12 } },
+  { name: 'Blob', desk: { side: -1, f: 0.72, y: 0.33, s: 1.15, rot: -4 }, mob: { x: 0.18, y: 0.08, s: 1.15, rot: -5 } },
+  { name: 'Pencil', desk: { side: -1, f: 0.28, y: 0.55, s: 0.8, rot: -6 } },
+  { name: 'Book', desk: { side: -1, f: 0.62, y: 0.78, s: 0.95, rot: -5 }, mob: { x: 0.84, y: 0.085, s: 0.85, rot: 6 } },
+  { name: 'Bulb', desk: { side: 1, f: 0.62, y: 0.12, s: 0.7, rot: 5 }, mob: { x: 0.85, y: 0.93, s: 0.75, rot: 4 } },
+  { name: 'Alarm', desk: { side: 1, f: 0.3, y: 0.32, s: 0.85, rot: 7 } },
+  { name: 'Calendar', desk: { side: 1, f: 0.74, y: 0.55, s: 0.8, rot: -5 } },
+  { name: 'Mug', desk: { side: 1, f: 0.4, y: 0.79, s: 0.75, rot: 4 }, mob: { x: 0.16, y: 0.93, s: 0.85, rot: -4 } },
 ]
 
 export const DESKTOP_MIN = 820
@@ -40,23 +42,28 @@ type Item = {
 function layout(vw: number, vh: number) {
   const mobile = vw < DESKTOP_MIN
   const out: { name: DoodleName; hx: number; hy: number; size: number; rot: number }[] = []
+  // keep every doodle (plus its overflow bits like the speech bubble) fully on screen
+  const fit = (hx: number, hy: number, size: number) => {
+    const pad = size * 0.62
+    return { hx: Math.min(Math.max(hx, pad), vw - pad), hy: Math.min(Math.max(hy, pad), vh - pad - 22) }
+  }
   if (mobile) {
-    const unit = Math.min(Math.max(vw * 0.19, 56), 84)
+    const unit = Math.min(Math.max(vw * 0.16, 52), 68)
     for (const d of DEFS) {
       if (!d.mob) continue
+      if (vh < 720 && d.mob.y > 0.5) continue // short phones: no room below the form
       const size = unit * d.mob.s
-      // short phones: bottom doodles peek in from the edge instead of sitting on the form
-      const hy = vh < 720 && d.mob.y > 0.5 ? vh - size * 0.3 : d.mob.y * vh
-      out.push({ name: d.name, hx: d.mob.x * vw, hy, size, rot: d.mob.rot })
+      out.push({ name: d.name, ...fit(d.mob.x * vw, d.mob.y * vh, size), size, rot: d.mob.rot })
     }
   } else {
     const card = Math.min(CARD_W, vw - 48)
     const side = (vw - card) / 2
-    const unit = Math.min(Math.max(Math.min(side * 0.62, vh * 0.2), 88), 175)
+    const unit = Math.min(Math.max(Math.min(side * 0.36, vh * 0.13), 58), 104)
     for (const d of DEFS) {
       if (!d.desk) continue
-      const x = vw / 2 + d.desk.side * (card / 2 + side * (0.5 + 0.4 * d.desk.u))
-      out.push({ name: d.name, hx: x, hy: d.desk.y * vh, size: unit * d.desk.s, rot: d.desk.rot })
+      const size = unit * d.desk.s
+      const x = vw / 2 + d.desk.side * (card / 2 + side * (0.12 + 0.76 * d.desk.f))
+      out.push({ name: d.name, ...fit(x, d.desk.y * vh, size), size, rot: d.desk.rot })
     }
   }
   return { mobile, list: out }
