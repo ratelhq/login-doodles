@@ -77,11 +77,11 @@ export function Blob() {
           {dot(62, 56, 3.4)}
         </g>
         {line('M47 66 Q 52 71 57 66', 2.2)}
-        <g color="#a98a9d">
+        <g>
           {line('M33 63 l6 0 M69 63 l6 0', 2.4)}
         </g>
       </g>
-      <g className="a-bubble" color="#a98a9d">
+      <g className="a-bubble">
         <Ds d={bubble} />
         <text x="67" y="22" textAnchor="middle" fontFamily={HAND} fontSize="17" fontWeight="700" fill="currentColor">
           salut !
@@ -109,11 +109,11 @@ export function Book() {
         <path d="M50 33 C 62 27, 78 27, 90 31 L 90 76 C 78 71, 62 71, 50 78 Z" fill="#1a1a1a" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {line('M60 46 L 80 45 M60 56 L 80 55 M60 66 L 76 65', 1.8)}
       </g>
-      <g color="#a98a9d">
+      <g>
         {line('M64 80 L 64 96 L 69 91 L 74 96 L 74 78', 2.2)}
       </g>
       {line('M26 79 L 22 90 M36 78 L 38 90', 2.4)}
-      <g className="a-look" color="#98a383">
+      <g className="a-look">
         <Ds d={glassL} />
         <Ds d={glassR} />
         {line('M49 49 Q 50 47 51 49', 2)}
@@ -142,7 +142,7 @@ export function Mug() {
       <Ds d={mugBody} />
       <Ds d={mugRim} />
       <Ds d={mugHandle} />
-      <g color="#98a383">
+      <g>
         <text x="45" y="74" textAnchor="middle" fontFamily={HAND} fontSize="13" fontWeight="700" fill="currentColor" transform="rotate(-3 45 70)">
           lundi...
         </text>
@@ -179,10 +179,10 @@ export function Alarm() {
         {line('M50 56 L 61 63', 2.6)}
         {dot(50, 56, 2.6)}
       </g>
-      <g color="#a98a9d">
+      <g>
         {line('M2 50 L 10 50 M0 60 L 8 60 M3 70 L 10 70', 2.2)}
       </g>
-      <g className="a-sweat" color="#8499b3">
+      <g className="a-sweat">
         <path d="M91 40 C 87 46, 86 50, 91 53 C 96 50, 95 46, 91 40 Z" stroke="currentColor" strokeWidth={2} fill="none" strokeLinejoin="round" />
       </g>
     </Svg>
@@ -208,10 +208,10 @@ export function Calendar() {
         <g key={`${x}-${y}`}>{line(`M${x - 4} ${y - 4} L ${x + 4} ${y + 4} M${x + 4} ${y - 4} L ${x - 4} ${y + 4}`, 1.8)}</g>
       ))}
       {line('M70 61 L 82 61', 1.8)}
-      <g className="a-circle" color="#a98a9d">
+      <g className="a-circle">
         <Ds d={calCircle} />
       </g>
-      <text x="76" y="77" style={{ fill: '#a98a9d' }} textAnchor="middle" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
+      <text x="76" y="77" textAnchor="middle" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
         !
       </text>
     </Svg>
@@ -258,7 +258,7 @@ export function Bulb() {
         {line('M55 46 L 62 45', 2.4)}
       </g>
       {line('M44 56 Q 50 61 56 56', 2.2)}
-      <g color="#a98a9d">
+      <g>
         {line('M78 66 l0 10 M73 71 l10 0', 2.2)}
         {line('M20 70 l0 7 M16.5 73.5 l7 0', 2)}
       </g>
@@ -285,12 +285,12 @@ export function Pencil() {
         {line('M51 51 Q 55 54 59 51', 2.1)}
         {line('M42 58 Q 46 56 50 58', 2)}
       </g>
-      <g color="#a98a9d" transform="rotate(-18 50 50)">
+      <g transform="rotate(-18 50 50)">
         {line('M10 42 C 6 24, 22 14, 36 16 C 30 22, 28 32, 30 40', 2.2)}
         {dot(36, 16, 3.6)}
         {line('M8 41 L 32 40', 2.6)}
       </g>
-      <g className="a-zzz" color="#8499b3">
+      <g className="a-zzz">
         <text x="62" y="30" fontFamily={HAND} fontSize="22" fontWeight="700" fill="currentColor">
           z
         </text>
