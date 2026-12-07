@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   animate,
   motion,
@@ -116,6 +116,27 @@ const TONE: Record<MarkSpec['tone'], string> = {
 
 const PARALLAX = [8, 18, 32]
 
+// registry of live doodles so a dragged or thrown one can shove the others;
+// positions are analytic (home + drag offset), no per-frame layout reads
+type RegEntry = { cx: () => number; cy: () => number; r: number; shove: (vx: number, vy: number) => void }
+const REG = new Map<string, RegEntry>()
+
+// small screens: fewer, smaller doodles so the strip above the sheet breathes
+const MOBILE_KEEP = new Set(['pencil', 'plane', 'rocket', 'coffee', 'heart', 'star', 'gradcap', 'clock'])
+const MOBILE_SCALE = 0.72
+
+// small screens: the login UI becomes a bottom sheet, doodles get the top strip
+function useIsMobile() {
+  const [mob, setMob] = useState(() => window.matchMedia('(max-width: 639px)').matches)
+  useEffect(() => {
+    const q = window.matchMedia('(max-width: 639px)')
+    const fn = () => setMob(q.matches)
+    q.addEventListener('change', fn)
+    return () => q.removeEventListener('change', fn)
+  }, [])
+  return mob
+}
+
 function Mark({ spec, mx, my, enterDelay, boundsRef }: { spec: MarkSpec; mx: MotionValue<number>; my: MotionValue<number>; enterDelay: number; boundsRef: React.RefObject<HTMLDivElement | null> }) {
   const p = PARALLAX[spec.depth]
   // Parallax strength: suppressed while the doodle is dragged or thrown, and
@@ -125,7 +146,11 @@ function Mark({ spec, mx, my, enterDelay, boundsRef }: { spec: MarkSpec; mx: Mot
   const x = useTransform([mx, ps], ([a, b]) => (a as number) * p * (b as number))
   const y = useTransform([my, ps], ([a, b]) => (a as number) * p * (b as number))
   const m = spec.motion
-  const style: MotionStyle = { left: `${spec.left}%`, top: `${spec.top}%`, x, y, translateX: '-50%', translateY: '-50%', zIndex: spec.depth }
+  const mob = useIsMobile()
+  // on phones the bottom sheet owns the lower half: compress homes into the top strip
+  const homeTop = mob ? Math.max(spec.top * 0.48, 9.5) : spec.top
+  const size = mob ? spec.size * MOBILE_SCALE : spec.size
+  const style: MotionStyle = { left: `${spec.left}%`, top: `${homeTop}%`, x, y, translateX: '-50%', translateY: '-50%', zIndex: spec.depth }
 
   // Hand-rolled throw physics. Framer's momentum lets a fast fling pass the
   // constraint before bouncing, so the release is integrated by hand with a
@@ -153,6 +178,49 @@ function Mark({ spec, mx, my, enterDelay, boundsRef }: { spec: MarkSpec; mx: Mot
     if (clear > need) animate(ps, 1, { duration: 0.5, ease: 'easeOut' })
   }
 
+  // doodle-doodle contact: shove whatever this one crashes into
+  const contacts = useRef(new Set<string>())
+  const lastDrag = useRef<{ x: number; y: number; t: number } | null>(null)
+  const radius = spec.size * 0.42
+
+  const checkContacts = (vx: number, vy: number) => {
+    const ax = window.innerWidth * (spec.left / 100) + dragX.get()
+    const ay = window.innerHeight * (spec.top / 100) + dragY.get()
+    for (const [id, o] of REG) {
+      if (id === spec.id) continue
+      const dx = o.cx() - ax
+      const dy = o.cy() - ay
+      const dist = Math.hypot(dx, dy) || 1
+      const touching = dist < o.r + radius
+      if (touching && !contacts.current.has(id)) {
+        contacts.current.add(id)
+        const speed = Math.hypot(vx, vy)
+        const sh = Math.max(150, speed * 0.55)
+        o.shove((dx / dist) * sh, (dy / dist) * sh)
+        // momentum transfer: the crasher slows down too
+        phys.current.vx *= 0.8
+        phys.current.vy *= 0.8
+      } else if (!touching) {
+        contacts.current.delete(id)
+      }
+    }
+  }
+
+  useEffect(() => {
+    REG.set(spec.id, {
+      cx: () => window.innerWidth * (spec.left / 100) + dragX.get(),
+      cy: () => window.innerHeight * (spec.top / 100) + dragY.get(),
+      r: spec.size * 0.42,
+      shove: (vx, vy) => {
+        phys.current.vx += vx
+        phys.current.vy += vy
+        phys.current.active = true
+      },
+    })
+    return () => { REG.delete(spec.id) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // fine clamp while held: runs after framer's own write, so it wins the frame
   const onDrag = () => {
     const node = nodeRef.current
@@ -166,6 +234,15 @@ function Mark({ spec, mx, my, enterDelay, boundsRef }: { spec: MarkSpec; mx: Mot
     else if (el.right > cont.right) dragX.set(dragX.get() - (el.right - cont.right) / sx)
     if (el.top < cont.top) dragY.set(dragY.get() + (cont.top - el.top) / sy)
     else if (el.bottom > cont.bottom) dragY.set(dragY.get() - (el.bottom - cont.bottom) / sy)
+    // drag velocity for shoves
+    const now = performance.now()
+    const lx = dragX.get()
+    const ly = dragY.get()
+    const last = lastDrag.current
+    if (last && now > last.t) {
+      checkContacts(((lx - last.x) / (now - last.t)) * 1000, ((ly - last.y) / (now - last.t)) * 1000)
+    }
+    lastDrag.current = { x: lx, y: ly, t: now }
   }
 
   useAnimationFrame((_, delta) => {
@@ -175,31 +252,45 @@ function Mark({ spec, mx, my, enterDelay, boundsRef }: { spec: MarkSpec; mx: Mot
     const bounds = boundsRef.current
     if (!node || !bounds) return
     const dt = Math.min(delta, 64) / 1000
-    // current committed box, then predict this frame's step and clamp the
-    // TARGET before painting: the wall is never crossed, even for a frame
+    // Wall test in DRAG-OFFSET space, not rendered-box space: the idle wrapper
+    // keeps wobbling the rendered box, and testing that re-triggered the bounce
+    // forever (the post-throw jitter). Here only the doodle's own velocity can
+    // bounce it, so it settles. The margin guarantees the rendered box (drift
+    // and all) still never crosses the viewport edge.
     const el = node.getBoundingClientRect()
     const cont = bounds.getBoundingClientRect()
     const sx = el.width / (node.offsetWidth || 1) || 1
     const sy = el.height / (node.offsetHeight || 1) || 1
-    const stepX = ph.vx * dt * sx
-    const stepY = ph.vy * dt * sy
-    if (el.left + stepX < cont.left + margin) { dragX.set(dragX.get() + (cont.left + margin - el.left) / sx); ph.vx = Math.abs(ph.vx) * 0.55 }
-    else if (el.right + stepX > cont.right - margin) { dragX.set(dragX.get() - (el.right - (cont.right - margin)) / sx); ph.vx = -Math.abs(ph.vx) * 0.55 }
-    else dragX.set(dragX.get() + ph.vx * dt)
-    if (el.top + stepY < cont.top + margin) { dragY.set(dragY.get() + (cont.top + margin - el.top) / sy); ph.vy = Math.abs(ph.vy) * 0.55 }
-    else if (el.bottom + stepY > cont.bottom - margin) { dragY.set(dragY.get() - (el.bottom - (cont.bottom - margin)) / sy); ph.vy = -Math.abs(ph.vy) * 0.55 }
-    else dragY.set(dragY.get() + ph.vy * dt)
+    const x0 = dragX.get()
+    const y0 = dragY.get()
+    const minX = x0 + (cont.left + margin - el.left) / sx
+    const maxX = x0 + (cont.right - margin - el.right) / sx
+    const minY = y0 + (cont.top + margin - el.top) / sy
+    const maxY = y0 + (cont.bottom - margin - el.bottom) / sy
+    let nx = x0 + ph.vx * dt
+    let ny = y0 + ph.vy * dt
+    if (nx > maxX) { nx = maxX; ph.vx = -Math.abs(ph.vx) * 0.55 }
+    else if (nx < minX) { nx = minX; ph.vx = Math.abs(ph.vx) * 0.55 }
+    if (ny > maxY) { ny = maxY; ph.vy = -Math.abs(ph.vy) * 0.55 }
+    else if (ny < minY) { ny = minY; ph.vy = Math.abs(ph.vy) * 0.55 }
+    dragX.set(nx)
+    dragY.set(ny)
+    checkContacts(ph.vx, ph.vy)
     const decay = Math.exp(-dt / 0.22)
     ph.vx *= decay
     ph.vy *= decay
     if (Math.hypot(ph.vx, ph.vy) < 30) {
+      // rest cleanly: clamp inside the current bounds and stop
       ph.active = false
+      dragX.set(Math.min(Math.max(dragX.get(), minX), maxX))
+      dragY.set(Math.min(Math.max(dragY.get(), minY), maxY))
       settleParallax()
     }
   })
 
   const onDragStart = () => {
     phys.current.active = false
+    lastDrag.current = null
     animate(ps, 0, { duration: 0.2, ease: 'easeOut' })
   }
 
@@ -251,7 +342,7 @@ function Mark({ spec, mx, my, enterDelay, boundsRef }: { spec: MarkSpec; mx: Mot
           whileDrag={{ zIndex: 40, opacity: 1 }}
           ref={nodeRef}
           className={`cursor-grab active:cursor-grabbing touch-none ${TONE[spec.tone]}`}
-          style={{ width: spec.size, height: spec.size, x: dragX, y: dragY, willChange: 'transform, opacity' }}
+          style={{ width: size, height: size, x: dragX, y: dragY, willChange: 'transform, opacity' }}
         >
           <spec.Shape className="h-full w-full" />
         </motion.div>
@@ -264,11 +355,12 @@ function Note({ note, mx, my }: { note: (typeof NOTES)[number]; mx: MotionValue<
   const p = PARALLAX[note.depth]
   const x = useTransform(mx, (v) => v * p)
   const y = useTransform(my, (v) => v * p)
+  const mob = useIsMobile()
   return (
     <motion.div
       className="absolute font-hand select-none text-neutral-500 dark:text-neutral-400"
       style={{
-        left: `${note.left}%`, top: `${note.top}%`, x, y, translateX: '-50%',
+        left: `${note.left}%`, top: `${mob ? note.top * 0.48 : note.top}%`, x, y, translateX: '-50%',
         rotate: note.rotate, opacity: note.opacity, zIndex: note.depth,
         fontSize: 27, width: 'max-content', maxWidth: '80vw', textAlign: 'center',
       }}
@@ -290,6 +382,7 @@ function Note({ note, mx, my }: { note: (typeof NOTES)[number]; mx: MotionValue<
 }
 
 export default function LoginBackground() {
+  const mob = useIsMobile()
   const ref = useRef<HTMLDivElement>(null)
   const rawX = useMotionValue(0)
   const rawY = useMotionValue(0)
@@ -316,7 +409,7 @@ export default function LoginBackground() {
       aria-hidden
     >
       <motion.div className="absolute inset-0" style={{ background: sheen }} />
-      {MARKS.map((m, i) => (
+      {MARKS.filter((m) => !mob || MOBILE_KEEP.has(m.id)).map((m, i) => (
         <Mark key={m.id} spec={m} mx={mx} my={my} enterDelay={0.12 + i * 0.09} boundsRef={ref} />
       ))}
       {NOTES.map((n) => (
