@@ -222,7 +222,7 @@ export default function LoginBackground() {
           </div>
         )
       })}
-      <p className="font-hand absolute inset-x-0 bottom-3 text-center text-[19px] text-[#5d5d5d]">
+      <p className="font-hand absolute inset-x-0 bottom-3 text-center text-[19px] text-[var(--hint)]">
         {mobile ? (dims.h < 720 ? '' : 'psst... tap a doodle') : 'psst... try to catch a doodle'}
       </p>
     </div>

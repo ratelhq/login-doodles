@@ -106,7 +106,7 @@ export function Book() {
       <Ds d={pageR} />
       {/* the flipping page */}
       <g className="a-flip anim-vb" style={{ transformOrigin: '50px 56px' }}>
-        <path d="M50 33 C 62 27, 78 27, 90 31 L 90 76 C 78 71, 62 71, 50 78 Z" fill="#1a1a1a" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d="M50 33 C 62 27, 78 27, 90 31 L 90 76 C 78 71, 62 71, 50 78 Z" style={{ fill: 'var(--bg)' }} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {line('M60 46 L 80 45 M60 56 L 80 55 M60 66 L 76 65', 1.8)}
       </g>
       <g>
@@ -318,7 +318,7 @@ export function Folder() {
         {dot(79, 33, 3)}
       </g>
       <Ds d={folderFill} o={0.25} />
-      <path d="M10 37 L 38 37 L 46 45 L 90 45 L 90 84 L 10 84 Z" fill="#1a1a1a" fillOpacity={0.92} stroke="none" />
+      <path d="M10 37 L 38 37 L 46 45 L 90 45 L 90 84 L 10 84 Z" style={{ fill: 'var(--bg)' }} fillOpacity={0.92} stroke="none" />
       <Ds d={folder} />
       {line('M10 56 L 90 56', 2)}
     </Svg>
@@ -383,7 +383,7 @@ export function Quiz() {
         <Ds d={cardBack} o={0.6} />
       </g>
       <g className="a-bubble">
-        <path d="M10 20 L 80 20 L 80 72 L 10 72 Z" fill="#1a1a1a" stroke="none" />
+        <path d="M10 20 L 80 20 L 80 72 L 10 72 Z" style={{ fill: 'var(--bg)' }} stroke="none" />
         <Ds d={cardFront} />
         <text x="45" y="62" textAnchor="middle" fontFamily={HAND} fontSize="46" fontWeight="700" fill="currentColor">
           ?

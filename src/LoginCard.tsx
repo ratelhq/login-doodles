@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import rough from 'roughjs'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Fingerprint, Info, ShieldCheck, UserCheck } from 'lucide-react'
+import { ArrowRight, ChevronDown, Fingerprint, Info, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react'
 import { CARD_W } from './LoginBackground'
 
 /**
@@ -11,6 +12,64 @@ import { CARD_W } from './LoginBackground'
  * DEMO: nothing here signs anyone in. A small "demo" tag stays on the card,
  * and every button only shows a short "demo, nothing is sent" note.
  */
+
+const gen = rough.generator()
+
+function rr(w: number, h: number, r: number, i: number) {
+  const x0 = i, y0 = i, x1 = w - i, y1 = h - i
+  r = Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2)
+  return `M ${x0 + r} ${y0} L ${x1 - r} ${y0} Q ${x1} ${y0} ${x1} ${y0 + r} L ${x1} ${y1 - r} Q ${x1} ${y1} ${x1 - r} ${y1} L ${x0 + r} ${y1} Q ${x0} ${y1} ${x0} ${y1 - r} L ${x0} ${y0 + r} Q ${x0} ${y0} ${x0 + r} ${y0} Z`
+}
+
+/** Hand-drawn border for a button or card. Measures its parent; redraws a new pencil line on hover. */
+function Sketch({ color, seed, r = 14, rough: rg = 0.45, width = 1.3, opacity = 0.85, second = true, gradient, className = '' }: {
+  color: string; seed: number; r?: number; rough?: number; width?: number; opacity?: number; second?: boolean
+  gradient?: string[]; className?: string
+}) {
+  const ref = useRef<SVGSVGElement>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const el = ref.current?.parentElement
+    if (!el) return
+    const ro = new ResizeObserver(() => setSize({ w: el.offsetWidth, h: el.offsetHeight }))
+    ro.observe(el)
+    const enter = () => setN((v) => v + 1)
+    el.addEventListener('mouseenter', enter)
+    return () => { ro.disconnect(); el.removeEventListener('mouseenter', enter) }
+  }, [])
+  const { w, h } = size
+  const mk = (sd: number, inset: number, rv: number) =>
+    gen.toPaths(gen.path(rr(w, h, r, inset), { seed: sd, roughness: rv, bowing: 1.1, stroke: '#000', strokeWidth: width }) as never) as { d: string }[]
+  const a = w > 20 ? mk(seed + n * 7, 1.5, rg) : []
+  const b = w > 20 && second ? mk(seed + 31 + n * 7, 3, rg * 1.3) : []
+  const gid = `g${seed}`
+  const stroke = gradient ? `url(#${gid})` : color
+  return (
+    <svg ref={ref} className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${className}`} fill="none" aria-hidden>
+      {gradient && (
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2={w} y2={h} gradientUnits="userSpaceOnUse">
+            {gradient.map((c, i) => <stop key={i} offset={i / (gradient.length - 1)} style={{ stopColor: c }} />)}
+          </linearGradient>
+        </defs>
+      )}
+      {b.map((q, i) => <path key={`b${i}`} d={q.d} style={{ stroke }} strokeOpacity={0.22} strokeWidth={width * 0.8} strokeLinecap="round" />)}
+      {a.map((q, i) => <path key={`a${i}`} d={q.d} style={{ stroke }} strokeOpacity={opacity} strokeWidth={width} strokeLinecap="round" />)}
+    </svg>
+  )
+}
+
+function useTheme() {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => (localStorage.getItem('theme') === 'light' ? 'light' : 'dark'))
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.classList.toggle('light', theme === 'light')
+    localStorage.setItem('theme', theme)
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#ffffff' : '#1a1a1a')
+  }, [theme])
+  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))] as const
+}
 
 function GoogleG() {
   return (
@@ -41,6 +100,7 @@ function Logo() {
 }
 
 export default function LoginCard() {
+  const [theme, toggle] = useTheme()
   const [note, setNote] = useState(false)
   const [open, setOpen] = useState(false)
   const [size, setSize] = useState({ w: 0, h: 0 })
@@ -72,9 +132,20 @@ export default function LoginCard() {
           style={{ width: `min(${CARD_W}px, 100%)` }}
           className="relative"
         >
-          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[28px] min-[820px]:border min-[820px]:border-white/[0.08] min-[820px]:bg-[#1f1f1f] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
+          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[28px] min-[820px]:bg-[var(--card)] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
+            <Sketch className="hidden min-[820px]:block" color="var(--blue)" gradient={['var(--blue)', 'var(--olive)', 'var(--rose)']} seed={5} r={28} rough={0.9} width={1.5} opacity={0.8} />
+            <button
+              role="switch"
+              aria-checked={theme === 'dark'}
+              onClick={toggle}
+              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+              className="co-switch absolute right-1 top-1 z-10 min-[820px]:left-5 min-[820px]:right-auto min-[820px]:top-4"
+            >
+              <span className="co-knob">{theme === 'dark' ? <Moon size={12} /> : <Sun size={12} />}</span>
+            </button>
             <span
-              className="font-hand pointer-events-none absolute right-5 top-4 hidden rotate-[4deg] rounded-[10px_4px_10px_4px] border border-[#F0A4CC]/50 px-2 text-[15px] leading-5 text-[#F0A4CC]/80 min-[820px]:block"
+              className="font-hand pointer-events-none absolute right-5 top-4 hidden rotate-[4deg] rounded-[10px_4px_10px_4px] border border-[var(--rose)] px-2 text-[15px] leading-5 text-[var(--rose)] opacity-70 min-[820px]:block"
               title="demo, nothing is sent"
             >
               demo
@@ -82,12 +153,12 @@ export default function LoginCard() {
 
             <div className="relative text-center">
               <Logo />
-              <h1 className="font-title mt-3 whitespace-nowrap text-[25px] font-bold leading-tight tracking-tight text-white">Class Organizer</h1>
+              <h1 className="font-title mt-3 whitespace-nowrap text-[25px] font-bold leading-tight tracking-tight text-[var(--fg)]">Class Organizer</h1>
               <svg viewBox="0 0 120 8" className="mx-auto mt-1 h-2 w-[96px] opacity-70" fill="none" aria-hidden>
-                <path className="title-underline" d="M3 5 C 18 1, 28 7, 44 4 S 72 2, 86 5 S 108 4, 117 3" stroke="#95BAE8" strokeWidth="1.6" strokeLinecap="round" />
+                <path className="title-underline" d="M3 5 C 18 1, 28 7, 44 4 S 72 2, 86 5 S 108 4, 117 3" style={{ stroke: "var(--blue)" }} strokeWidth="1.6" strokeLinecap="round" />
               </svg>
-              <p className="mt-3 text-[13px] font-medium text-[#9a9a98]">Plateforme d&apos;études &amp; organisation de cours</p>
-              <p className="mx-auto mt-6 max-w-[340px] text-[13.5px] font-medium leading-snug text-[#8a8a88]">
+              <p className="mt-3 text-[13px] font-medium text-[var(--muted2)]">Plateforme d&apos;études &amp; organisation de cours</p>
+              <p className="mx-auto mt-6 max-w-[340px] text-[13.5px] font-medium leading-snug text-[var(--muted)]">
                 Inscrivez-vous ou connectez-vous avec Google : Si vous n&apos;avez pas de compte, un sera créé automatiquement.
               </p>
             </div>
@@ -95,66 +166,70 @@ export default function LoginCard() {
             <div className="relative mt-6 space-y-3">
               <button
                 onClick={demo}
-                className="group w-full rounded-[14px] p-px g-btn text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
-                style={{ background: 'linear-gradient(115deg,#f0a04c 0%,#7f7f86 35%,#4A82CC 65%,#7fbf80 100%)' }}
+                className="group relative w-full rounded-[14px] bg-[var(--surf)] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
               >
-                <span className="flex items-center gap-3 rounded-[13px] bg-[#222] px-4 py-[14px]">
+                <Sketch seed={11} r={14} rough={0.5} width={1.3} color="var(--blue)" gradient={['#f0a04c', '#8a8a92', 'var(--blue)', '#7fbf80']} />
+                <span className="relative flex items-center gap-3 px-4 py-[14px]">
                   <GoogleG />
-                  <span className="flex-1 text-[14.5px] font-bold text-white">Continuer avec Google</span>
-                  <ArrowRight size={16} className="text-[#cfcfcc] transition-transform group-hover:translate-x-0.5" />
+                  <span className="flex-1 text-[14.5px] font-bold text-[var(--fg)]">Continuer avec Google</span>
+                  <ArrowRight size={16} className="text-[var(--soft)] transition-transform group-hover:translate-x-0.5" />
                 </span>
               </button>
 
               <div className="flex items-center gap-3 py-1">
-                <span className="h-px flex-1 bg-white/10" />
-                <span className="rounded-full border border-white/10 bg-[#222] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#cfcfcc]">
-                  <span className="text-[#e6c45a]">✦</span> OU <span className="text-[#6a92c4]">✦</span>
+                <span className="h-px flex-1 bg-[var(--line)]" />
+                <span className="rounded-full border border-[var(--line)] bg-[var(--surf)] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--soft)]">
+                  <span className="text-[var(--gold)]">✦</span> OU <span className="text-[var(--blue)]">✦</span>
                 </span>
-                <span className="h-px flex-1 bg-white/10" />
+                <span className="h-px flex-1 bg-[var(--line)]" />
               </div>
 
               <div className="flex gap-2.5">
                 <button
                   onClick={demo}
-                  className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-[#95BAE8]/30 bg-[#222] px-2.5 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
+                  className="group relative flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-[var(--surf)] px-2.5 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
                 >
-                  <span className={`${tile} bg-[#2a3345] text-[#95BAE8]`}>
+                  <Sketch seed={23} r={14} color="var(--blue)" />
+                  <span className={`${tile} bg-[var(--tileb)] text-[var(--blue)]`}>
                     <Fingerprint size={20} className="i-finger" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-bold text-white">Connexion par Empreinte</span>
-                    <span className="block truncate text-[12px] font-medium text-[#8a8a88]">Capteur biométrique / Windows Hello</span>
+                    <span className="block truncate text-[13px] font-bold text-[var(--fg)]">Connexion par Empreinte</span>
+                    <span className="block truncate text-[12px] font-medium text-[var(--muted)]">Capteur biométrique / Windows Hello</span>
                   </span>
-                  <ArrowRight size={16} className="shrink-0 text-[#cfcfcc] transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight size={16} className="shrink-0 text-[var(--soft)] transition-transform group-hover:translate-x-0.5" />
                 </button>
                 <button
                   onClick={demo}
                   aria-label="Informations"
-                  className="i-btn flex h-[62px] w-[46px] shrink-0 items-center justify-center rounded-[14px] border border-white/10 bg-[#222] text-[#95BAE8] transition-colors hover:border-[#95BAE8]/40"
+                  className="i-btn relative flex h-[62px] w-[46px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--surf)] text-[var(--blue)]"
                 >
+                  <Sketch seed={37} r={14} color="var(--soft)" opacity={0.5} second={false} />
                   <Info size={18} className="i-info" />
                 </button>
               </div>
 
               <button
                 onClick={demo}
-                className="group flex w-full items-center gap-3 rounded-[14px] border border-[#A8BC76]/35 bg-[#222] px-3 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
+                className="group relative flex w-full items-center gap-3 rounded-[14px] bg-[var(--surf)] px-3 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
               >
-                <span className={`${tile} bg-[#2d3320] text-[#A8BC76]`}>
+                <Sketch seed={41} r={14} color="var(--olive)" />
+                <span className={`${tile} bg-[var(--tileo)] text-[var(--olive)]`}>
                   <UserCheck size={20} className="i-guest" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-bold text-white">Naviguer en invité</span>
-                  <span className="block text-[12px] font-medium text-[#8a8a88]">Accès direct sans compte</span>
+                  <span className="block text-[14px] font-bold text-[var(--fg)]">Naviguer en invité</span>
+                  <span className="block text-[12px] font-medium text-[var(--muted)]">Accès direct sans compte</span>
                 </span>
-                <ArrowRight size={16} className="shrink-0 text-[#cfcfcc] transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight size={16} className="shrink-0 text-[var(--soft)] transition-transform group-hover:translate-x-0.5" />
               </button>
 
-              <div className="sh-box rounded-[12px] border border-white/10 bg-[#222]">
-                <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2.5 px-3 py-[11px] text-left" aria-expanded={open}>
-                  <ShieldCheck size={15} className="i-shield text-[#d3c262]" />
-                  <span className="flex-1 text-[12.5px] font-semibold text-[#b5b5b2]">Confidentialité garantie :</span>
-                  <ChevronDown size={15} className={`text-[#8a8a88] transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+              <div className="sh-box relative rounded-[12px] bg-[var(--surf)]">
+                <Sketch seed={53} r={12} color="var(--soft)" opacity={0.5} second={false} width={1.1} />
+                <button onClick={() => setOpen((o) => !o)} className="relative flex w-full items-center gap-2.5 px-3 py-[11px] text-left" aria-expanded={open}>
+                  <ShieldCheck size={15} className="i-shield text-[var(--gold)]" />
+                  <span className="flex-1 text-[12.5px] font-semibold text-[var(--soft2)]">Confidentialité garantie :</span>
+                  <ChevronDown size={15} className={`text-[var(--muted)] transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
                 </button>
                 <AnimatePresence initial={false}>
                   {open && (
@@ -163,7 +238,7 @@ export default function LoginCard() {
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.25 }}
-                      className="overflow-hidden px-3 text-[12px] font-medium leading-snug text-[#8a8a88]"
+                      className="relative overflow-hidden px-3 text-[12px] font-medium leading-snug text-[var(--muted)]"
                     >
                       <span className="block pb-3">Aucune donnée n&apos;est partagée. (Démo : rien n&apos;est envoyé.)</span>
                     </motion.p>
@@ -178,7 +253,7 @@ export default function LoginCard() {
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="font-hand text-[19px] leading-5 text-[#A8BC76]"
+                      className="font-hand text-[19px] leading-5 text-[var(--olive)]"
                     >
                       démo : rien ne s&apos;est passé
                     </motion.p>
