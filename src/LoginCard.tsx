@@ -22,9 +22,9 @@ function rr(w: number, h: number, r: number, i: number) {
 }
 
 /** Hand-drawn border for a button or card. Measures its parent; redraws a new pencil line on hover. */
-function Sketch({ color, seed, r = 14, rough: rg = 0.45, width = 1.3, opacity = 0.85, second = true, gradient, className = '' }: {
+function Sketch({ color, seed, r = 14, rough: rg = 0.45, width = 1.3, opacity = 0.85, second = true, gradient, paper = false, className = '' }: {
   color: string; seed: number; r?: number; rough?: number; width?: number; opacity?: number; second?: boolean
-  gradient?: string[]; className?: string
+  gradient?: string[]; paper?: boolean; className?: string
 }) {
   const ref = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
@@ -44,9 +44,16 @@ function Sketch({ color, seed, r = 14, rough: rg = 0.45, width = 1.3, opacity = 
   const a = w > 20 ? mk(seed + n * 7, 1.5, rg) : []
   const b = w > 20 && second ? mk(seed + 31 + n * 7, 3, rg * 1.3) : []
   const gid = `g${seed}`
+  const fillP = paper && w > 20 ? gen.toPaths(gen.path(rr(w, h, r, 1.5), { seed, roughness: rg, bowing: 1.1, fill: '#000', fillStyle: 'solid', stroke: 'none' }) as never) as { d: string }[] : []
+  const hatch = paper && w > 20 ? gen.toPaths(gen.path(rr(w, h, r, 9), { seed: seed + 3, roughness: 0.6, fill: '#000', fillStyle: 'hachure', hachureGap: 11, hachureAngle: -38, fillWeight: 0.7, stroke: 'none' }) as never) as { d: string }[] : []
+  const corner = paper && w > 20 ? gen.toPaths(gen.path(`M ${w - 120} ${h - 10} L ${w - 10} ${h - 10} L ${w - 10} ${h - 120} Z`, { seed: seed + 5, roughness: 0.5, fill: '#000', fillStyle: 'hachure', hachureGap: 6, hachureAngle: -38, fillWeight: 0.8, stroke: 'none' }) as never) as { d: string }[] : []
   const stroke = gradient ? `url(#${gid})` : color
   return (
-    <svg ref={ref} className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${className}`} fill="none" aria-hidden>
+    <svg ref={ref} className={`sk-b pointer-events-none absolute inset-0 h-full w-full overflow-visible ${className}`} style={{ ['--skc' as string]: color }} fill="none" aria-hidden>
+      <defs><clipPath id={`c${seed}`}><path d={w > 20 ? rr(w, h, r, 4) : ''} /></clipPath></defs>
+      {fillP.map((q, i) => <path key={`f${i}`} d={q.d} style={{ fill: 'var(--card)' }} />)}
+      {hatch.map((q, i) => <path key={`h${i}`} d={q.d} style={{ stroke: 'var(--blue)' }} strokeOpacity={0.06} strokeWidth={0.8} />)}
+      <g clipPath={`url(#c${seed})`}>{corner.map((q, i) => <path key={`k${i}`} d={q.d} style={{ stroke: 'var(--blue)' }} strokeOpacity={0.22} strokeWidth={0.9} strokeLinecap="round" />)}</g>
       {gradient && (
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2={w} y2={h} gradientUnits="userSpaceOnUse">
@@ -54,8 +61,8 @@ function Sketch({ color, seed, r = 14, rough: rg = 0.45, width = 1.3, opacity = 
           </linearGradient>
         </defs>
       )}
-      {b.map((q, i) => <path key={`b${i}`} d={q.d} style={{ stroke }} strokeOpacity={0.22} strokeWidth={width * 0.8} strokeLinecap="round" />)}
-      {a.map((q, i) => <path key={`a${i}`} d={q.d} style={{ stroke }} strokeOpacity={opacity} strokeWidth={width} strokeLinecap="round" />)}
+      {b.map((q, i) => <path key={`b${i}`} d={q.d} style={{ stroke: gradient ? stroke : 'var(--skc)' }} strokeOpacity={0.22} strokeWidth={width * 0.8} strokeLinecap="round" />)}
+      {a.map((q, i) => <path key={`a${i}`} d={q.d} style={{ stroke: gradient ? stroke : 'var(--skc)' }} strokeOpacity={opacity} strokeWidth={width} strokeLinecap="round" />)}
     </svg>
   )
 }
@@ -132,8 +139,8 @@ export default function LoginCard() {
           style={{ width: `min(${CARD_W}px, 100%)` }}
           className="relative"
         >
-          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[28px] min-[820px]:bg-[var(--card)] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
-            <Sketch className="hidden min-[820px]:block" color="var(--blue)" gradient={['var(--blue)', 'var(--olive)', 'var(--rose)']} seed={5} r={28} rough={0.9} width={1.5} opacity={0.8} />
+          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[28px] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
+            <Sketch paper className="hidden min-[820px]:block" color="var(--blue)" seed={5} r={26} rough={1} width={1.6} opacity={0.85} />
             <button
               role="switch"
               aria-checked={theme === 'dark'}
@@ -145,7 +152,7 @@ export default function LoginCard() {
               <span className="co-knob">{theme === 'dark' ? <Moon size={12} /> : <Sun size={12} />}</span>
             </button>
             <span
-              className="font-hand pointer-events-none absolute right-5 top-4 hidden rotate-[4deg] rounded-[10px_4px_10px_4px] border border-[var(--rose)] px-2 text-[15px] leading-5 text-[var(--rose)] opacity-70 min-[820px]:block"
+              className="font-hand pointer-events-none absolute right-5 top-4 hidden rotate-[4deg] rounded-[10px_4px_10px_4px] border border-[var(--blue)] px-2 text-[15px] leading-5 text-[var(--blue)] opacity-70 min-[820px]:block"
               title="demo, nothing is sent"
             >
               demo
@@ -168,7 +175,7 @@ export default function LoginCard() {
                 onClick={demo}
                 className="group relative w-full rounded-[14px] bg-[var(--surf)] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
               >
-                <Sketch seed={11} r={14} rough={0.5} width={1.3} color="var(--blue)" gradient={['#f0a04c', '#8a8a92', 'var(--blue)', '#7fbf80']} />
+                <Sketch seed={11} r={14} rough={0.5} width={1.3} opacity={0.6} color="var(--soft)" />
                 <span className="relative flex items-center gap-3 px-4 py-[14px]">
                   <GoogleG />
                   <span className="flex-1 text-[14.5px] font-bold text-[var(--fg)]">Continuer avec Google</span>
@@ -179,7 +186,7 @@ export default function LoginCard() {
               <div className="flex items-center gap-3 py-1">
                 <span className="h-px flex-1 bg-[var(--line)]" />
                 <span className="rounded-full border border-[var(--line)] bg-[var(--surf)] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--soft)]">
-                  <span className="text-[var(--gold)]">✦</span> OU <span className="text-[var(--blue)]">✦</span>
+                  <span className="text-[var(--soft)]">✦</span> OU <span className="text-[var(--blue)]">✦</span>
                 </span>
                 <span className="h-px flex-1 bg-[var(--line)]" />
               </div>
@@ -189,7 +196,7 @@ export default function LoginCard() {
                   onClick={demo}
                   className="group relative flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-[var(--surf)] px-2.5 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
                 >
-                  <Sketch seed={23} r={14} color="var(--blue)" />
+                  <Sketch seed={23} r={14} opacity={0.6} color="var(--soft)" />
                   <span className={`${tile} bg-[var(--tileb)] text-[var(--blue)]`}>
                     <Fingerprint size={20} className="i-finger" />
                   </span>
@@ -213,8 +220,8 @@ export default function LoginCard() {
                 onClick={demo}
                 className="group relative flex w-full items-center gap-3 rounded-[14px] bg-[var(--surf)] px-3 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
               >
-                <Sketch seed={41} r={14} color="var(--olive)" />
-                <span className={`${tile} bg-[var(--tileo)] text-[var(--olive)]`}>
+                <Sketch seed={41} r={14} opacity={0.6} color="var(--soft)" />
+                <span className={`${tile} bg-[var(--tileb)] text-[var(--blue)]`}>
                   <UserCheck size={20} className="i-guest" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -227,7 +234,7 @@ export default function LoginCard() {
               <div className="sh-box relative rounded-[12px] bg-[var(--surf)]">
                 <Sketch seed={53} r={12} color="var(--soft)" opacity={0.5} second={false} width={1.1} />
                 <button onClick={() => setOpen((o) => !o)} className="relative flex w-full items-center gap-2.5 px-3 py-[11px] text-left" aria-expanded={open}>
-                  <ShieldCheck size={15} className="i-shield text-[var(--gold)]" />
+                  <ShieldCheck size={15} className="i-shield text-[var(--soft)]" />
                   <span className="flex-1 text-[12.5px] font-semibold text-[var(--soft2)]">Confidentialité garantie :</span>
                   <ChevronDown size={15} className={`text-[var(--muted)] transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
                 </button>
@@ -253,7 +260,7 @@ export default function LoginCard() {
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="font-hand text-[19px] leading-5 text-[var(--olive)]"
+                      className="font-hand text-[19px] leading-5 text-[var(--blue)]"
                     >
                       démo : rien ne s&apos;est passé
                     </motion.p>

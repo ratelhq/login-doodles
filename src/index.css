@@ -114,3 +114,5 @@ body {
 @keyframes i-spin { to { transform: rotate(360deg) } }
 @keyframes i-pop { 40% { transform: scale(1.3) rotate(-8deg) } }
 @media (prefers-reduced-motion: reduce) { .title-underline, .group:hover svg, .i-btn:hover svg { animation: none !important; stroke-dashoffset: 0; } }
+
+.group:hover > .sk-b, .i-btn:hover > .sk-b, .sh-box:hover > .sk-b { --skc: var(--blue) !important; }
