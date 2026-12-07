@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import rough from 'roughjs'
+import Hero from './Hero'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ChevronDown, Fingerprint, Info, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react'
 import { CARD_W } from './LoginBackground'
@@ -98,7 +99,7 @@ function Logo() {
     </g>
   )
   return (
-    <svg viewBox="0 0 64 60" className="mx-auto h-[56px] w-[60px]" aria-hidden>
+    <svg viewBox="0 0 64 60" className="h-[30px] w-[32px] shrink-0" aria-hidden>
       {layer(44, '#F0A4CC', '#c9709f', '#a85582')}
       {layer(32, '#A8BC76', '#7e9250', '#617339')}
       {layer(20, '#95BAE8', '#6a92c4', '#4f77a8')}
@@ -140,8 +141,7 @@ export default function LoginCard() {
           className="relative"
         >
           <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:rounded-[28px] min-[820px]:bg-[var(--card)] min-[820px]:px-8 min-[820px]:pb-7 min-[820px]:pt-9">
-            <Sketch className="hidden min-[820px]:block" color="var(--blue)" seed={5} r={26} rough={1} width={1.6} opacity={0.85} />
-            <button
+                        <button
               role="switch"
               aria-checked={theme === 'dark'}
               onClick={toggle}
@@ -159,8 +159,8 @@ export default function LoginCard() {
             </span>
 
             <div className="relative text-center">
-              <Logo />
-              <h1 className="font-title mt-3 whitespace-nowrap text-[25px] font-bold leading-tight tracking-tight text-[var(--fg)]">Class Organizer</h1>
+              <Hero className="mx-auto h-auto w-[250px] max-w-full min-[820px]:w-[290px]" />
+              <h1 className="font-title mt-2 flex items-center justify-center gap-2.5 whitespace-nowrap text-[25px] font-bold leading-tight tracking-tight text-[var(--fg)]"><Logo />Class Organizer</h1>
               <svg viewBox="0 0 120 8" className="mx-auto mt-1 h-2 w-[96px] opacity-70" fill="none" aria-hidden>
                 <path className="title-underline" d="M3 5 C 18 1, 28 7, 44 4 S 72 2, 86 5 S 108 4, 117 3" style={{ stroke: "var(--blue)" }} strokeWidth="1.6" strokeLinecap="round" />
               </svg>
