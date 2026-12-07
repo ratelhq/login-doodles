@@ -15,10 +15,23 @@ body { margin: 0; overflow: hidden; }
 /* sub-part doodle animations: cheap transform/opacity only */
 .anim-vb { transform-box: view-box; }
 @keyframes doodle-spin { to { transform: rotate(360deg); } }
-@keyframes doodle-swing { 0%, 100% { transform: rotate(9deg); } 50% { transform: rotate(-9deg); } }
-@keyframes doodle-steam { 0% { transform: translateY(0); opacity: .95; } 100% { transform: translateY(-7px); opacity: .25; } }
-@keyframes doodle-blink { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-@keyframes doodle-clapper { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(2.5px); } 75% { transform: translateX(-2.5px); } }
-@keyframes doodle-trail { to { stroke-dashoffset: -8; } }
+@keyframes doodle-swing { 0%, 100% { transform: rotate(9deg); } 25% { transform: rotate(6.5deg); } 50% { transform: rotate(-9deg); } 75% { transform: rotate(-6.5deg); } }
+/* steam fades in at the cup, rises with a wobble, fades out */
+@keyframes doodle-steam {
+  0% { transform: translate(0, 0) scale(.85); opacity: 0; }
+  30% { opacity: .9; }
+  100% { transform: translate(2px, -9px) scale(1.12); opacity: 0; }
+}
+/* sparkle twinkle: quick double-blink with a soft settle */
+@keyframes doodle-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  12% { opacity: .25; transform: scale(.8); }
+  24% { opacity: 1; transform: scale(1); }
+  36% { opacity: .45; transform: scale(.9); }
+  48% { opacity: 1; transform: scale(1); }
+}
+/* clapper swings like a pendulum from its hinge */
+@keyframes doodle-clapper { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+@keyframes doodle-trail { to { stroke-dashoffset: -16; } }
 /* dragging a doodle must never move the page */
 html, body { overscroll-behavior: none; }
