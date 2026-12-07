@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import rough from 'roughjs'
-import Hero from './Hero'
-import Character from './Character'
+import Art from './Character'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ChevronDown, Fingerprint, Info, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react'
 import { CARD_W } from './LoginBackground'
@@ -108,7 +107,15 @@ function Logo() {
   )
 }
 
+function useScale() {
+  const calc = () => (innerWidth >= 820 ? Math.min(2, Math.max(0.7, Math.min(innerWidth / 1300, innerHeight / 800))) : 1)
+  const [s, set] = useState(calc)
+  useEffect(() => { const f = () => set(calc()); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  return s
+}
+
 export default function LoginCard() {
+  const scale = useScale()
   const [theme, toggle] = useTheme()
   const [note, setNote] = useState(false)
   const [open, setOpen] = useState(false)
@@ -131,10 +138,31 @@ export default function LoginCard() {
 
   const tile = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl'
 
+  const switchBtn = (cls: string) => (
+    <button
+      role="switch"
+      aria-checked={theme === 'dark'}
+      onClick={toggle}
+      aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+      title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+      className={`co-switch ${cls}`}
+    >
+      <span className="co-knob">{theme === 'dark' ? <Moon size={12} /> : <Sun size={12} />}</span>
+    </button>
+  )
+
   return (
     <div className="fixed inset-0 z-10 overflow-y-auto hide-scroll">
       <div className="flex min-h-full w-full min-[820px]:h-full">
-      <div className="flex min-h-full min-w-0 flex-1 items-center justify-center px-5 py-8 min-[820px]:px-6">
+        <div className="relative flex min-h-full min-w-0 flex-1 items-center justify-center px-5 py-8 min-[820px]:flex-none min-[820px]:basis-1/2 min-[820px]:px-[4vw]">
+          <div className="flex w-full items-center justify-center" style={{ zoom: scale }}>
+            <header className="absolute inset-x-0 top-0 hidden items-center justify-between px-[4vw] pt-6 min-[820px]:flex">
+              <span className="font-title flex items-center gap-2.5 text-[18px] font-bold tracking-tight text-[var(--fg)]"><Logo />Class Organizer</span>
+              <span className="flex items-center gap-3">
+                <span className="font-hand rotate-[3deg] rounded-[10px_4px_10px_4px] border border-[var(--blue)] px-2 text-[15px] leading-5 text-[var(--blue)] opacity-70" title="demo, nothing is sent">demo</span>
+                {switchBtn('')}
+              </span>
+            </header>
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -142,38 +170,20 @@ export default function LoginCard() {
           style={{ width: `min(${CARD_W}px, 100%)` }}
           className="relative"
         >
-          <div ref={ref} data-form className="relative px-1 py-2 min-[820px]:px-2 min-[820px]:pb-7 min-[820px]:pt-9">
-                        <button
-              role="switch"
-              aria-checked={theme === 'dark'}
-              onClick={toggle}
-              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
-              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
-              className="co-switch absolute right-1 top-1 z-10 min-[820px]:right-2"
-            >
-              <span className="co-knob">{theme === 'dark' ? <Moon size={12} /> : <Sun size={12} />}</span>
-            </button>
-            <span
-              className="font-hand pointer-events-none absolute left-2 top-3 hidden rotate-[4deg] rounded-[10px_4px_10px_4px] border border-[var(--blue)] px-2 text-[15px] leading-5 text-[var(--blue)] opacity-70 min-[820px]:block"
-              title="demo, nothing is sent"
-            >
-              demo
-            </span>
+          <div ref={ref} data-form className="relative px-1 py-2">
+            {switchBtn('relative z-10 mb-2 ml-auto min-[820px]:hidden')}
 
-            <div className="relative text-center">
-              <Hero className="mx-auto h-auto w-[250px] max-w-full min-[820px]:hidden" />
-              <h1 className="font-title mt-2 min-[820px]:mt-0 flex items-center justify-center gap-2.5 whitespace-nowrap text-[25px] font-bold leading-tight tracking-tight text-[var(--fg)]"><Logo />Class Organizer</h1>
-              <svg viewBox="0 0 120 8" className="mx-auto mt-1 h-2 w-[96px] opacity-70" fill="none" aria-hidden>
-                <path className="title-underline" d="M3 5 C 18 1, 28 7, 44 4 S 72 2, 86 5 S 108 4, 117 3" style={{ stroke: "var(--blue)" }} strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-              <p className="mt-3 text-[13px] font-medium text-[var(--muted2)]">Plateforme d&apos;études &amp; organisation de cours</p>
-              <p className="mx-auto mt-4 max-w-[340px] text-[13.5px] font-medium leading-snug text-[var(--muted)] min-[820px]:mt-6">
-                <span className="min-[820px]:hidden">Connectez-vous avec Google en un clic.</span>
-                <span className="hidden min-[820px]:inline">Inscrivez-vous ou connectez-vous avec Google : Si vous n&apos;avez pas de compte, un sera créé automatiquement.</span>
-              </p>
+            <div className="relative text-center min-[820px]:hidden">
+              <div className="mx-auto h-[170px] w-full overflow-hidden rounded-[24px] bg-[var(--panel)]"><Art className="h-full w-full" /></div>
+              <h1 className="font-title mt-4 flex items-center justify-center gap-2.5 whitespace-nowrap text-[25px] font-bold leading-tight tracking-tight text-[var(--fg)]"><Logo />Class Organizer</h1>
+              <p className="mx-auto mt-3 max-w-[340px] text-[13.5px] font-medium leading-snug text-[var(--muted)]">Connectez-vous avec Google en un clic.</p>
+            </div>
+            <div className="relative hidden text-left min-[820px]:block">
+              <h1 className="font-title text-[34px] font-bold leading-tight tracking-tight text-[var(--fg)]">Bienvenue</h1>
+              <p className="mt-2 max-w-[360px] text-[14px] font-medium leading-snug text-[var(--muted)]">Connectez-vous ou créez un compte avec Google. Un compte est créé automatiquement si besoin.</p>
             </div>
 
-            <div className="relative mt-6 space-y-3">
+            <div className="relative mt-6 space-y-3 min-[820px]:mt-8">
               <button
                 onClick={demo}
                 className="group relative w-full rounded-[14px] bg-[var(--surf)] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
@@ -273,10 +283,12 @@ export default function LoginCard() {
             </div>
           </div>
         </motion.div>
-      </div>
-      <aside className="hidden w-[52%] max-w-[760px] p-4 min-[820px]:flex">
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[28px] bg-[var(--panel)]">
-          <Character className="h-[88%] max-h-[640px] w-auto" />
+          </div>
+        </div>
+      <aside className="hidden basis-1/2 p-[1.2vw] min-[820px]:flex">
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2vw] bg-[var(--panel)]">
+          <div className="absolute aspect-square w-[62%] rounded-full bg-white/30" />
+          <Art className="relative w-[92%]" />
         </div>
       </aside>
     </div>
