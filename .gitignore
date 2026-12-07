@@ -4,3 +4,5 @@ shot-*.png
 crop-*.png
 probe.mjs
 nohup.out
+.shoot.mjs
+.hover.mjs

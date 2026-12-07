@@ -3,35 +3,68 @@
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
-body { margin: 0; overflow: hidden; }
-
-/* warm paper with a faint dot grid; doodle font for the small notes */
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #1a1a1a;
+  color: #f2f2f0;
+  font-family: 'Quicksand', system-ui, sans-serif;
+  overscroll-behavior: none;
+}
 .font-hand { font-family: 'Caveat', cursive; }
-.bg-dots { background-image: radial-gradient(rgba(15,23,42,.07) 1.2px, transparent 1.2px); background-size: 26px 26px; }
-@media (prefers-color-scheme: dark) {
-  .bg-dots { background-image: radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.2px); }
+.font-title { font-family: 'Syne', 'Quicksand', sans-serif; }
+
+/* ---- doodles: one ink color, soft fade-in, nothing moves on its own ---- */
+.doodle {
+  color: rgba(222, 218, 206, 0.5);
+  opacity: 0;
+  animation: doodle-in 0.9s ease-out 0.2s forwards;
+  transition: color 0.35s ease;
+  will-change: transform;
+}
+.doodle.awake { color: rgba(238, 234, 222, 0.92); }
+@keyframes doodle-in { to { opacity: 1; } }
+
+.doodle [class*='a-'] { transform-box: fill-box; transform-origin: center; }
+.doodle .anim-vb { transform-box: view-box; }
+
+/* hover / tap animations: each plays once when the doodle wakes up */
+.awake .a-bob { animation: d-bob 1.2s ease-in-out 1; }
+.awake .a-blink { animation: d-blink 1.2s ease-in-out 1; }
+.awake .a-bubble { animation: d-wiggle 0.9s ease-in-out 1; transform-origin: 70% 90%; }
+.awake .a-flip { animation: d-flip 1.5s ease-in-out 1; }
+.awake .a-look { animation: d-look 1.5s ease-in-out 1; }
+.awake .a-steam { animation: d-steam 1.5s ease-in-out 1; }
+.awake .a-droop { animation: d-bob 1.2s ease-in-out 1; }
+.awake .a-shake { animation: d-shake 0.9s linear 1; transform-origin: 50% 85%; }
+.awake .a-hand { animation: d-spin 1.3s ease-in-out 1; }
+.awake .a-sweat { animation: d-sweat 1.4s ease-in 1; }
+.awake .a-circle path { stroke-dasharray: 160; animation: d-draw 1.3s ease-out 1; }
+.awake .a-hop { animation: d-hop 1.1s cubic-bezier(.3,.7,.4,1) 1; }
+.awake .a-tassel { animation: d-tassel 1.3s ease-in-out 1; }
+.awake .a-rays { animation: d-rays 1.3s ease-in-out 1; }
+.awake .a-wink { animation: d-bob 0.8s ease-in-out 1; }
+.awake .a-zzz { animation: d-zzz 1.6s ease-out 1; }
+
+@keyframes d-bob { 0%,100% { transform: translateY(0) } 35% { transform: translateY(-5px) } 65% { transform: translateY(1px) } }
+@keyframes d-blink { 0%,100% { transform: scaleY(1) } 30%,45% { transform: scaleY(.12) } 60% { transform: scaleY(1) } 75% { transform: scaleY(.12) } 85% { transform: scaleY(1) } }
+@keyframes d-wiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-6deg) scale(1.05) } 60% { transform: rotate(4deg) scale(1.05) } }
+@keyframes d-flip { 0% { transform: scaleX(1) } 45%,60% { transform: scaleX(-1) } 100% { transform: scaleX(1) } }
+@keyframes d-look { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-3px) } 65% { transform: translateX(3px) } }
+@keyframes d-steam { 0% { transform: translateY(2px); opacity: .6 } 40% { transform: translateY(-3px); opacity: 1 } 100% { transform: translateY(2px); opacity: 1 } }
+@keyframes d-shake { 0%,100% { transform: rotate(0) } 10% { transform: rotate(-5deg) } 20% { transform: rotate(5deg) } 30% { transform: rotate(-5deg) } 40% { transform: rotate(5deg) } 50% { transform: rotate(-4deg) } 60% { transform: rotate(4deg) } 75% { transform: rotate(-2deg) } }
+@keyframes d-spin { to { transform: rotate(360deg) } }
+@keyframes d-sweat { 0% { transform: translateY(-3px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(14px); opacity: 0 } }
+@keyframes d-draw { 0% { stroke-dashoffset: 160; opacity: 0 } 15% { opacity: 1 } 100% { stroke-dashoffset: 0; opacity: 1 } }
+@keyframes d-hop { 0%,100% { transform: translateY(0) rotate(0) } 40% { transform: translateY(-14px) rotate(-8deg) } 70% { transform: translateY(0) rotate(3deg) } }
+@keyframes d-tassel { 0%,100% { transform: rotate(0) } 25% { transform: rotate(14deg) } 55% { transform: rotate(-10deg) } 80% { transform: rotate(4deg) } }
+@keyframes d-rays { 0%,100% { opacity: 1; transform: scale(1) } 25% { opacity: .2; transform: scale(.92) } 50% { opacity: 1; transform: scale(1.1) } 75% { opacity: .4 } }
+@keyframes d-zzz { 0% { transform: translate(0,4px); opacity: 0 } 25% { opacity: 1 } 100% { transform: translate(6px,-12px); opacity: .1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle * { animation: none !important; }
 }
 
-/* sub-part doodle animations: cheap transform/opacity only */
-.anim-vb { transform-box: view-box; }
-@keyframes doodle-spin { to { transform: rotate(360deg); } }
-@keyframes doodle-swing { 0%, 100% { transform: rotate(9deg); } 25% { transform: rotate(6.5deg); } 50% { transform: rotate(-9deg); } 75% { transform: rotate(-6.5deg); } }
-/* steam fades in at the cup, rises with a wobble, fades out */
-@keyframes doodle-steam {
-  0% { transform: translate(0, 0) scale(.85); opacity: 0; }
-  30% { opacity: .9; }
-  100% { transform: translate(2px, -9px) scale(1.12); opacity: 0; }
-}
-/* sparkle twinkle: quick double-blink with a soft settle */
-@keyframes doodle-twinkle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  12% { opacity: .25; transform: scale(.8); }
-  24% { opacity: 1; transform: scale(1); }
-  36% { opacity: .45; transform: scale(.9); }
-  48% { opacity: 1; transform: scale(1); }
-}
-/* clapper swings like a pendulum from its hinge */
-@keyframes doodle-clapper { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
-@keyframes doodle-trail { to { stroke-dashoffset: -16; } }
-/* dragging a doodle must never move the page */
-html, body { overscroll-behavior: none; }
+/* card: soft, no hard shadow */
+.hide-scroll { scrollbar-width: none; }
+.hide-scroll::-webkit-scrollbar { display: none; }
