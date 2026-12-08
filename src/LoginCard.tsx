@@ -160,7 +160,7 @@ export default function LoginCard() {
 
   return (
     <div className="fixed inset-0 z-10 overflow-y-auto hide-scroll bg-[var(--page)]">
-      <div className={`pointer-events-none fixed z-0 bg-[var(--panel)] ${full ? 'inset-0' : flip ? 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-0 min-[820px]:right-1/2 min-[820px]:h-auto' : 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-1/2 min-[820px]:right-0 min-[820px]:h-auto'}`}>
+      <div className={`art-pane pointer-events-none fixed z-0 bg-[var(--panel)] ${full ? 'inset-0' : flip ? 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-0 min-[820px]:right-1/2 min-[820px]:h-auto' : 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-1/2 min-[820px]:right-0 min-[820px]:h-auto'}`}>
         {art}
       </div>
       <header className={`fixed top-0 z-20 flex items-center justify-between px-4 pt-4 min-[820px]:px-[3vw] min-[820px]:pt-6 ${full || flip ? 'inset-x-0' : 'inset-x-0 min-[820px]:right-1/2'}`}>

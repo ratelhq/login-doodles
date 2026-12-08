@@ -224,3 +224,7 @@ body {
 /* exact Class Organizer olive (classorganizer.online palette) */
 .dark[data-v='2'], .dark[data-v='3'] { --ink:#A8BC76; --ink2:#A8BC76; --blue:#A8BC76; --page:#222222; --panel:color-mix(in srgb,#A8BC76 16%,#1a1a1a); }
 .light[data-v='2'], .light[data-v='3'] { --ink:#749430; --ink2:#749430; --blue:#5d7430; --page:#f7f7f8; --panel:color-mix(in srgb,#A8BC76 28%,#ffffff); }
+/* desktop: no seam, form half melts into the towers half */
+@media (min-width: 820px) {
+  .art-pane { background: linear-gradient(to right, var(--page) 0%, color-mix(in srgb, var(--panel) 55%, var(--page)) 45%, var(--panel) 100%) !important; }
+}
