@@ -160,7 +160,7 @@ export default function LoginCard() {
 
   return (
     <div className="fixed inset-0 z-10 overflow-y-auto hide-scroll bg-[var(--page)]">
-      <div className={`art-pane pointer-events-none fixed z-0 bg-[var(--panel)] ${full ? 'inset-0' : flip ? 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-0 min-[820px]:right-1/2 min-[820px]:h-auto' : 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-1/2 min-[820px]:right-0 min-[820px]:h-auto'}`}>
+      <div className={`art-pane pointer-events-none fixed z-0 bg-[var(--panel)] ${full ? 'inset-0' : flip ? 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-0 min-[820px]:right-1/2 min-[820px]:h-auto' : 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-0 min-[820px]:h-auto'}`}>
         {art}
       </div>
       <header className={`fixed top-0 z-20 flex items-center justify-between px-4 pt-4 min-[820px]:px-[3vw] min-[820px]:pt-6 ${full || flip ? 'inset-x-0' : 'inset-x-0 min-[820px]:right-1/2'}`}>
@@ -173,7 +173,7 @@ export default function LoginCard() {
         </span>
       </header>
       <div className={`relative z-10 flex min-h-full ${full ? 'items-center justify-center px-4 py-24' : 'items-start min-[820px]:items-center'}`}>
-        <div className={full ? 'flex w-full justify-center' : `mt-[36svh] w-full rounded-t-[28px] bg-[var(--page)] px-5 pb-8 pt-7 min-[820px]:mt-0 min-[820px]:flex min-[820px]:w-1/2 ${flip ? 'min-[820px]:ml-[50%]' : ''} min-[820px]:justify-center min-[820px]:rounded-none min-[820px]:px-[4vw] min-[820px]:pb-0 min-[820px]:pt-0`}>
+        <div className={full ? 'flex w-full justify-center' : `mt-[36svh] w-full rounded-t-[28px] bg-[var(--page)] min-[820px]:bg-transparent px-5 pb-8 pt-7 min-[820px]:mt-0 min-[820px]:flex min-[820px]:w-1/2 ${flip ? 'min-[820px]:ml-[50%]' : ''} min-[820px]:justify-center min-[820px]:rounded-none min-[820px]:px-[4vw] min-[820px]:pb-0 min-[820px]:pt-0`}>
         <div className="flex w-full justify-center" style={{ zoom: scale }}>
         <motion.div
           initial={{ opacity: 0, y: 14 }}

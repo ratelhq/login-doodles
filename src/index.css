@@ -228,3 +228,4 @@ body {
 @media (min-width: 820px) {
   .art-pane { background: linear-gradient(to right, var(--page) 0%, color-mix(in srgb, var(--panel) 55%, var(--page)) 45%, var(--panel) 100%) !important; }
 }
+@media (min-width: 820px) { .art-pane { background: transparent !important; } }

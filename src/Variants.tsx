@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 const mix = (a: string, b: string, p: number) => `color-mix(in srgb, ${a} ${p}%, ${b})`
 
@@ -18,28 +18,92 @@ export function Aurora() {
   )
 }
 
-/* 2. isometric towers that rise and fall */
+/* 2. isometric timetable skyline on a ground plane, animated by rAF */
 export function Iso({ mobile }: { mobile: boolean }) {
-  const TW = 58, TH = 33
+  const TW = 58, TH = 33, SL = 16
+  const H = [[40, 90, 150, 70, 30], [80, 30, 110, 190, 90], [150, 120, 50, 100, 60], [60, 170, 90, 40, 120], [30, 70, 140, 80, 50]]
   const cols = useMemo(() => {
-    const out: { i: number; j: number; h: number; d: number }[] = []
-    const H = [[40, 90, 150, 70, 30], [80, 30, 110, 190, 90], [150, 120, 50, 100, 60], [60, 170, 90, 40, 120], [30, 70, 140, 80, 50]]
-    for (let s = 0; s <= 8; s++) for (let i = 0; i < 5; i++) { const j = s - i; if (j >= 0 && j < 5) out.push({ i, j, h: H[i][j], d: (i * 5 + j) * 0.37 }) }
+    const out: { i: number; j: number; h: number }[] = []
+    for (let s = 0; s <= 8; s++) for (let i = 0; i < 5; i++) { const j = s - i; if (j >= 0 && j < 5) out.push({ i, j, h: H[i][j] }) }
     return out
   }, [])
-  const face = (pts: number[][], fill: string) => <polygon points={pts.map((p) => p.join(',')).join(' ')} fill={fill} stroke="var(--panel)" strokeWidth="1.5" strokeLinejoin="round" />
+  const refs = useRef<Record<string, SVGElement | null>>({})
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    const t0 = performance.now()
+    const P = (a: number[][]) => a.map((p) => p.join(',')).join(' ')
+    const frame = (now: number) => {
+      const t = (now - t0) / 1000
+      for (const { i, j, h } of cols) {
+        const k = `${i}${j}`
+        const today = i === 2 && j === 3
+        const grow = reduce ? 1 : Math.min(1, Math.max(0, (t - (i + j) * 0.09) / 1.1))
+        const ease = 1 - Math.pow(1 - grow, 3)
+        const w = reduce ? 0 : Math.sin(t * 0.85 - (i + j) * 0.75 + h * 0.013)
+        const hh = Math.max(6, h * ease * (0.8 + 0.2 * w + (today ? 0.06 * Math.sin(t * 2.4) : 0)))
+        const cx = (i - j) * TW, by = (i + j) * TH + 30
+        const ty = by - hh
+        const set = (n: string, v: string) => refs.current[`${k}${n}`]?.setAttribute('points', v)
+        set('l', P([[cx - TW, ty], [cx, ty + TH], [cx, by + TH], [cx - TW, by]]))
+        set('r', P([[cx + TW, ty], [cx, ty + TH], [cx, by + TH], [cx + TW, by]]))
+        set('t', P([[cx, ty - TH], [cx + TW, ty], [cx, ty + TH], [cx - TW, ty]]))
+        const sl = hh * 0.55
+        set('s', P([[cx, by + TH], [cx + TW, by], [cx + TW + sl, by + sl * 0.3], [cx + sl, by + TH + sl * 0.3]]))
+        if (today) { const g = refs.current[`${k}g`]; if (g) g.style.opacity = String(0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.4))) }
+      }
+      if (!reduce) raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [cols])
+  const c = (p: number, to = '#000') => mix('var(--ink)', to, p)
+  const lines: JSX.Element[] = []
+  for (let n = -14; n <= 18; n++) {
+    const u = n + 0.5
+    lines.push(<line key={`u${n}`} x1={(u + 16) * TW} y1={(u - 16) * TH + 30} x2={(u - 20) * TW} y2={(u + 20) * TH + 30} />)
+    lines.push(<line key={`v${n}`} x1={(-16 - u) * TW} y1={(u - 16) * TH + 30} x2={(20 - u) * TW} y2={(u + 20) * TH + 30} />)
+  }
+  const dx = (x: number, y: number) => `${x},${y}`
+  const A = [0, -TH + 30], B = [5 * TW, 4 * TH + 30], C = [0, 9 * TH + 30], D = [-5 * TW, 4 * TH + 30]
+  const dn = ([x, y]: number[]) => [x, y + SL]
   return (
-    <svg viewBox={mobile ? '-330 -330 660 880' : '-380 -300 760 660'} preserveAspectRatio="xMidYMid meet" className="h-full w-full" aria-hidden>
-      <ellipse cx="0" cy="130" rx="330" ry="120" fill={mix('var(--ink)', 'transparent', 10)} />
-      {cols.map(({ i, j, h, d }) => {
-        const cx = (i - j) * TW, cy = (i + j) * TH - 30
-        const hi = i === 2 && j === 3
+    <svg viewBox={mobile ? '-440 -340 880 860' : '-1200 -360 1620 840'} preserveAspectRatio={mobile ? 'xMidYMin meet' : 'xMaxYMid meet'} className="h-full w-full" aria-hidden>
+      <defs>
+        <radialGradient id="isoFade" gradientUnits="userSpaceOnUse" cx="0" cy="90" r="1" gradientTransform={`translate(0 90) scale(${mobile ? 470 : 880} ${mobile ? 330 : 400}) translate(0 -90)`}>
+          <stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <mask id="isoMask" maskUnits="userSpaceOnUse" x="-1400" y="-500" width="2000" height="1200"><rect x="-1400" y="-500" width="2000" height="1200" fill="url(#isoFade)" /></mask>
+        <radialGradient id="isoGlow" gradientUnits="userSpaceOnUse" cx="0" cy="120" r="520">
+          <stop offset="0" style={{ stopColor: 'var(--ink)', stopOpacity: 0.2 }} /><stop offset="1" style={{ stopColor: 'var(--ink)', stopOpacity: 0 }} />
+        </radialGradient>
+        <linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: c(82) }} /><stop offset="1" style={{ stopColor: c(44) }} /></linearGradient>
+        <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: c(58) }} /><stop offset="1" style={{ stopColor: c(26) }} /></linearGradient>
+        <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: c(80, '#fff') }} /><stop offset="1" style={{ stopColor: c(92, '#fff') }} /></linearGradient>
+        <linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: mix('var(--blue)', '#fff', 62) }} /><stop offset="1" style={{ stopColor: mix('var(--blue)', '#fff', 82) }} /></linearGradient>
+        <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: mix('var(--ink)', 'var(--bg)', 22) }} /><stop offset="1" style={{ stopColor: mix('var(--ink)', 'var(--bg)', 12) }} /></linearGradient>
+        <filter id="isoBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
+      </defs>
+      <rect x="-700" y="-420" width="1400" height="1080" fill="url(#isoGlow)" />
+      <g mask="url(#isoMask)" stroke="var(--ink)" strokeOpacity=".2" strokeWidth="1">{lines}</g>
+      {/* slab the towers stand on */}
+      <polygon points={`${dx(D[0], D[1])} ${dx(C[0], C[1])} ${dx(...dn(C) as [number, number])} ${dx(...dn(D) as [number, number])}`} fill={mix('var(--ink)', 'var(--bg)', 30)} />
+      <polygon points={`${dx(C[0], C[1])} ${dx(B[0], B[1])} ${dx(...dn(B) as [number, number])} ${dx(...dn(C) as [number, number])}`} fill={mix('var(--ink)', 'var(--bg)', 42)} />
+      <polygon points={`${dx(A[0], A[1])} ${dx(B[0], B[1])} ${dx(C[0], C[1])} ${dx(D[0], D[1])}`} fill="url(#gS)" stroke="var(--ink)" strokeOpacity=".35" strokeWidth="1.2" strokeLinejoin="round" />
+      <g filter="url(#isoBlur)" fill="#000" opacity=".3">
+        {cols.map(({ i, j }) => <polygon key={`${i}${j}`} ref={(e) => { refs.current[`${i}${j}s`] = e }} />)}
+      </g>
+      {cols.map(({ i, j }) => {
+        const k = `${i}${j}`
+        const cx = (i - j) * TW, by = (i + j) * TH + 30
+        const today = i === 2 && j === 3
         return (
-          <g key={`${i}${j}`} className="iso-col" style={{ animationDelay: `${-d}s`, ['--amp' as string]: `${8 + (h % 5) * 3}px` }}>
-            {face([[cx - TW, cy - h], [cx, cy - h + TH], [cx, cy + TH + 60], [cx - TW, cy + 60]], mix('var(--ink)', 'black', 62))}
-            {face([[cx + TW, cy - h], [cx, cy - h + TH], [cx, cy + TH + 60], [cx + TW, cy + 60]], mix('var(--ink)', 'black', 42))}
-            {face([[cx, cy - h - TH], [cx + TW, cy - h], [cx, cy - h + TH], [cx - TW, cy - h]], hi ? mix('var(--blue)', 'white', 80) : mix('var(--ink)', 'white', 82))}
-            {i === 4 && !mobile && <text x={cx + 14} y={cy + TH + 92} fontSize="17" fontWeight="700" letterSpacing="2" fill="var(--ink)" transform={`rotate(-30 ${cx + 14} ${cy + TH + 92})`}>{['LUN', 'MAR', 'MER', 'JEU', 'VEN'][4 - j]}</text>}
+          <g key={k}>
+            {today && <polygon ref={(e) => { refs.current[`${k}g`] = e }} points={`${cx},${by - TH - 6} ${cx + TW + 10},${by} ${cx},${by + TH + 6} ${cx - TW - 10},${by}`} fill="none" stroke="var(--blue)" strokeWidth="2.5" strokeLinejoin="round" />}
+            <polygon ref={(e) => { refs.current[`${k}l`] = e }} fill="url(#gL)" stroke="#000" strokeOpacity=".12" strokeWidth=".8" strokeLinejoin="round" />
+            <polygon ref={(e) => { refs.current[`${k}r`] = e }} fill="url(#gR)" stroke="#000" strokeOpacity=".12" strokeWidth=".8" strokeLinejoin="round" />
+            <polygon ref={(e) => { refs.current[`${k}t`] = e }} fill={today ? 'url(#gH)' : 'url(#gT)'} stroke="#fff" strokeOpacity=".45" strokeWidth="1" strokeLinejoin="round" />
+            {i === 4 && !mobile && <text x={cx + 14} y={by + TH + 34} fontSize="17" fontWeight="700" letterSpacing="2" fill="var(--ink)" transform={`rotate(-30 ${cx + 14} ${by + TH + 34})`}>{['LUN', 'MAR', 'MER', 'JEU', 'VEN'][4 - j]}</text>}
           </g>
         )
       })}
