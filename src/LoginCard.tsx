@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import rough from 'roughjs'
-import Art from './Character'
+import { Aurora, Iso, Paper, Type } from './Variants'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Fingerprint, Info, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Fingerprint, Info, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react'
 import { CARD_W } from './LoginBackground'
 
 /**
@@ -90,7 +90,7 @@ function GoogleG() {
   )
 }
 
-function Logo() {
+function _Logo() {
   const layer = (cy: number, top: string, left: string, right: string) => (
     <g>
       <polygon points={`4,${cy} 32,${cy + 10} 32,${cy + 16} 4,${cy + 6}`} fill={left} />
@@ -108,7 +108,7 @@ function Logo() {
 }
 
 function useScale() {
-  const calc = () => (innerWidth >= 820 ? Math.min(2, Math.max(0.7, Math.min(innerWidth / 1300, innerHeight / 800))) : 1)
+  const calc = () => (innerWidth >= 820 ? Math.min(1.12, Math.max(0.88, Math.min(innerWidth / 1440, innerHeight / 900))) : 1)
   const [s, set] = useState(calc)
   useEffect(() => { const f = () => set(calc()); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
   return s
@@ -138,52 +138,60 @@ export default function LoginCard() {
 
   const tile = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl'
 
-  const switchBtn = (cls: string) => (
+  const [mobile, setMobile] = useState(() => innerWidth < 820)
+  useEffect(() => { const f = () => setMobile(innerWidth < 820); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  const switchBtn = (
     <button
       role="switch"
       aria-checked={theme === 'dark'}
       onClick={toggle}
       aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
       title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
-      className={`co-switch ${cls}`}
+      className="co-switch"
     >
       <span className="co-knob">{theme === 'dark' ? <Moon size={12} /> : <Sun size={12} />}</span>
     </button>
   )
+  const v = Number(new URLSearchParams(location.search).get('v')) || 2
+  useEffect(() => { document.documentElement.dataset.v = String(v) }, [v])
+  const full = false
+  const flip = v === 3
+  const art = v === 1 ? <Aurora /> : v === 2 ? <Iso mobile={mobile} /> : v === 3 ? <Type mobile={mobile} /> : <Paper mobile={mobile} />
 
   return (
-    <div className="fixed inset-0 z-10 overflow-y-auto hide-scroll">
-      <div className="flex min-h-full w-full min-[820px]:h-full">
-        <div className="relative flex min-h-full min-w-0 flex-1 items-center justify-center px-5 py-8 min-[820px]:flex-none min-[820px]:basis-1/2 min-[820px]:px-[4vw]">
-          <div className="flex w-full items-center justify-center" style={{ zoom: scale }}>
-            <header className="absolute inset-x-0 top-0 hidden items-center justify-between px-[4vw] pt-6 min-[820px]:flex">
-              <span className="font-title flex items-center gap-2.5 text-[18px] font-bold tracking-tight text-[var(--fg)]"><Logo />Class Organizer</span>
-              <span className="flex items-center gap-3">
-                <span className="font-hand rotate-[3deg] rounded-[10px_4px_10px_4px] border border-[var(--blue)] px-2 text-[15px] leading-5 text-[var(--blue)] opacity-70" title="demo, nothing is sent">demo</span>
-                {switchBtn('')}
-              </span>
-            </header>
+    <div className="fixed inset-0 z-10 overflow-y-auto hide-scroll bg-[var(--page)]">
+      <div className={`pointer-events-none fixed z-0 bg-[var(--panel)] ${full ? 'inset-0' : flip ? 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-0 min-[820px]:right-1/2 min-[820px]:h-auto' : 'inset-x-0 top-0 h-[44svh] min-[820px]:inset-y-0 min-[820px]:left-1/2 min-[820px]:right-0 min-[820px]:h-auto'}`}>
+        {art}
+      </div>
+      <header className={`fixed top-0 z-20 flex items-center justify-between px-4 pt-4 min-[820px]:px-[3vw] min-[820px]:pt-6 ${full || flip ? 'inset-x-0' : 'inset-x-0 min-[820px]:right-1/2'}`}>
+        <a href="./" onClick={(e) => { e.preventDefault(); if (history.length > 1) history.back(); else demo() }} aria-label="Retour"  className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] transition-colors hover:border-[var(--blue)]">
+          <ArrowLeft size={18} />
+        </a>
+        <span className="flex items-center gap-3">
+          <span className="font-hand rotate-[3deg] rounded-[10px_4px_10px_4px] border border-[var(--blue)] bg-[var(--bg)] px-2 text-[15px] leading-5 text-[var(--blue)] opacity-80" title="demo, nothing is sent">demo</span>
+          {switchBtn}
+        </span>
+      </header>
+      <div className={`relative z-10 flex min-h-full ${full ? 'items-center justify-center px-4 py-24' : 'items-start min-[820px]:items-center'}`}>
+        <div className={full ? 'flex w-full justify-center' : `mt-[36svh] w-full rounded-t-[28px] bg-[var(--page)] px-5 pb-8 pt-7 min-[820px]:mt-0 min-[820px]:flex min-[820px]:w-1/2 ${flip ? 'min-[820px]:ml-[50%]' : ''} min-[820px]:justify-center min-[820px]:rounded-none min-[820px]:px-[4vw] min-[820px]:pb-0 min-[820px]:pt-0`}>
+        <div className="flex w-full justify-center" style={{ zoom: scale }}>
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: 'easeOut', delay: 0.15 }}
-          style={{ width: `min(${CARD_W}px, 100%)` }}
+          style={{ width: `min(${full ? 420 : CARD_W}px, 100%)` }}
           className="relative"
         >
-          <div ref={ref} data-form className="relative px-1 py-2">
-            {switchBtn('relative z-10 mb-2 ml-auto min-[820px]:hidden')}
-
-            <div className="relative text-center min-[820px]:hidden">
-              <div className="mx-auto h-[170px] w-full overflow-hidden rounded-[24px] bg-[var(--panel)]"><Art className="h-full w-full" /></div>
-              <h1 className="font-title mt-4 flex items-center justify-center gap-2.5 whitespace-nowrap text-[25px] font-bold leading-tight tracking-tight text-[var(--fg)]"><Logo />Class Organizer</h1>
-              <p className="mx-auto mt-3 max-w-[340px] text-[13.5px] font-medium leading-snug text-[var(--muted)]">Connectez-vous avec Google en un clic.</p>
-            </div>
-            <div className="relative hidden text-left min-[820px]:block">
-              <h1 className="font-title text-[34px] font-bold leading-tight tracking-tight text-[var(--fg)]">Bienvenue</h1>
-              <p className="mt-2 max-w-[360px] text-[14px] font-medium leading-snug text-[var(--muted)]">Connectez-vous ou créez un compte avec Google. Un compte est créé automatiquement si besoin.</p>
+          <div ref={ref} data-form className={`relative ${full ? 'rounded-[24px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--card)_72%,transparent)] px-6 pb-6 pt-7 backdrop-blur-xl' : 'py-2'}`}>
+            <div className="relative text-left">
+              <h1 className="font-title text-[30px] font-bold leading-tight tracking-tight text-[var(--fg)] min-[820px]:text-[34px]">Bienvenue</h1>
+              <p className="mt-2 max-w-[360px] text-[14px] font-medium leading-snug text-[var(--muted)]">
+                <span className="min-[820px]:hidden">Connectez-vous avec Google en un clic.</span>
+                <span className="hidden min-[820px]:inline">Connectez-vous ou créez un compte avec Google. Un compte est créé automatiquement si besoin.</span>
+              </p>
             </div>
 
-            <div className="relative mt-6 space-y-3 min-[820px]:mt-8">
+            <div className="relative mt-5 space-y-3 min-[820px]:mt-7">
               <button
                 onClick={demo}
                 className="group relative w-full rounded-[14px] bg-[var(--surf)] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
@@ -196,52 +204,30 @@ export default function LoginCard() {
                 </span>
               </button>
 
-              <div className="flex items-center gap-3 py-1">
-                <span className="h-px flex-1 bg-[var(--line)]" />
-                <span className="rounded-full border border-[var(--line)] bg-[var(--surf)] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--soft)]">
-                  <span className="text-[var(--soft)]">✦</span> OU <span className="text-[var(--blue)]">✦</span>
-                </span>
-                <span className="h-px flex-1 bg-[var(--line)]" />
-              </div>
-
               <div className="flex gap-2.5">
-                <button
-                  onClick={demo}
-                  className="group relative flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-[var(--surf)] px-2.5 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
-                >
+                <button onClick={demo} className="group relative flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-[var(--surf)] px-2.5 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]">
                   <Sketch seed={23} r={14} opacity={0.6} color="var(--soft)" />
-                  <span className={`${tile} bg-[var(--tileb)] text-[var(--blue)]`}>
-                    <Fingerprint size={20} className="i-finger" />
-                  </span>
-                  <span className="min-w-0 flex-1">
+                  <span className={`${tile} relative bg-[var(--tileb)] text-[var(--blue)]`}><Fingerprint size={20} className="i-finger" /></span>
+                  <span className="relative min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-bold text-[var(--fg)]">Connexion par Empreinte</span>
                     <span className="block truncate text-[12px] font-medium text-[var(--muted)]">Capteur biométrique / Windows Hello</span>
                   </span>
-                  <ArrowRight size={16} className="shrink-0 text-[var(--soft)] transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight size={16} className="relative shrink-0 text-[var(--soft)] transition-transform group-hover:translate-x-0.5" />
                 </button>
-                <button
-                  onClick={demo}
-                  aria-label="Informations"
-                  className="i-btn relative flex h-[62px] w-[46px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--surf)] text-[var(--blue)]"
-                >
+                <button onClick={demo} aria-label="Informations" className="i-btn relative flex h-[62px] w-[46px] shrink-0 items-center justify-center rounded-[14px] bg-[var(--surf)] text-[var(--blue)]">
                   <Sketch seed={37} r={14} color="var(--soft)" opacity={0.5} second={false} />
-                  <Info size={18} className="i-info" />
+                  <Info size={18} className="i-info relative" />
                 </button>
               </div>
 
-              <button
-                onClick={demo}
-                className="group relative flex w-full items-center gap-3 rounded-[14px] bg-[var(--surf)] px-3 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
-              >
+              <button onClick={demo} className="group relative flex w-full items-center gap-3 rounded-[14px] bg-[var(--surf)] px-3 py-[11px] text-left transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]">
                 <Sketch seed={41} r={14} opacity={0.6} color="var(--soft)" />
-                <span className={`${tile} bg-[var(--tileb)] text-[var(--blue)]`}>
-                  <UserCheck size={20} className="i-guest" />
-                </span>
-                <span className="min-w-0 flex-1">
+                <span className={`${tile} relative bg-[var(--tileb)] text-[var(--blue)]`}><UserCheck size={20} className="i-guest" /></span>
+                <span className="relative min-w-0 flex-1">
                   <span className="block text-[14px] font-bold text-[var(--fg)]">Naviguer en invité</span>
                   <span className="block text-[12px] font-medium text-[var(--muted)]">Accès direct sans compte</span>
                 </span>
-                <ArrowRight size={16} className="shrink-0 text-[var(--soft)] transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight size={16} className="relative shrink-0 text-[var(--soft)] transition-transform group-hover:translate-x-0.5" />
               </button>
 
               <div className="sh-box relative rounded-[12px] bg-[var(--surf)]">
@@ -283,15 +269,9 @@ export default function LoginCard() {
             </div>
           </div>
         </motion.div>
-          </div>
         </div>
-      <aside className="hidden basis-1/2 p-[1.2vw] min-[820px]:flex">
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2vw] bg-[var(--panel)]">
-          <div className="absolute aspect-square w-[62%] rounded-full bg-white/30" />
-          <Art className="relative w-[92%]" />
         </div>
-      </aside>
-    </div>
+      </div>
     </div>
   )
 }
