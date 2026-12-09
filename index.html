@@ -64,12 +64,13 @@ h1{font-size:34px}.sub{margin:10px 0 24px;font-size:14.5px}.g{height:60px}.btn{p
 .tgrid .k{padding:0}
 .tgrid .e{border:1.6px dashed var(--bd2)}
 
-.tgrid .ec{grid-row:1/-1;position:relative;overflow:hidden;border-radius:20px;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.tgrid .ec{grid-row:1/-1;position:relative;overflow:hidden;border-radius:20px}
 .tgrid .etr{display:flex;flex-direction:column;height:200%;animation:xup var(--et,30s) linear infinite;will-change:transform}
 .tgrid .ec.dn .etr{animation-direction:reverse}
 .tgrid .kb{flex:none;padding-bottom:14px}
 .tgrid .kb .k{width:100%;height:100%}
 .tgrid.mb .kb{padding-bottom:10px}
+@media(max-width:819px){.scene *{animation:none!important}}
 .tgrid.mb .ec{border-radius:15px}
 @keyframes kin2{}
 
@@ -94,7 +95,7 @@ h1{font-size:34px}.sub{margin:10px 0 24px;font-size:14.5px}.g{height:60px}.btn{p
 @keyframes xup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @keyframes wob{0%,100%{rotate:0deg}25%{rotate:-3.5deg}75%{rotate:3.5deg}}
 @media(min-width:1200px){
-.xcol{display:block;position:absolute;top:0;bottom:0;width:104px;overflow:hidden;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);animation:fi2 1.2s ease both}
+.xcol{display:block;position:absolute;top:0;bottom:0;width:104px;overflow:hidden;z-index:0;pointer-events:none;animation:fi2 1.2s ease both}
 .xcol.cl{left:-34px}.xcol.cr{right:-34px}
 .xin{display:flex;flex-direction:column;animation:xup 60s linear infinite reverse;will-change:transform}
 .xin .xb{position:relative;display:block;flex:none;width:100%;margin-bottom:14px;border-radius:20px}
