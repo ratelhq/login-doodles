@@ -88,9 +88,15 @@ h1{font-size:34px}.sub{margin:10px 0 24px;font-size:14.5px}.g{height:60px}.btn{p
 @media(min-width:1200px){
 .xcol{display:block;position:absolute;top:0;bottom:0;width:104px;overflow:hidden;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);animation:fi2 1.2s ease both}
 .xcol.cl{left:-34px}.xcol.cr{right:-34px}
-.xin{display:flex;flex-direction:column;animation:xup linear infinite;will-change:transform}
-.xin .xb{position:relative;display:block;flex:none;width:100%;margin-bottom:14px;opacity:1;animation:none;border-radius:20px}
-.cr .xin{animation-delay:-18s}
+.xin{display:flex;flex-direction:column}
+.xin .xb{position:relative;display:block;flex:none;width:100%;margin-bottom:14px;border-radius:20px}
+.xs.dx .xb,.xin .xb{--fx:0px;--fy:-120vh;animation:xdrop 1.4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.2s + var(--j,0)*190ms)}
+.cl .xb:nth-child(1){--j:0}.cl .xb:nth-child(2){--j:1}.cl .xb:nth-child(3){--j:2}.cl .xb:nth-child(4){--j:3}.cl .xb:nth-child(5){--j:4}.cl .xb:nth-child(6){--j:5}.cl .xb:nth-child(n+7){--j:6}
+.cr .xb:nth-child(1){--j:1}.cr .xb:nth-child(2){--j:2}.cr .xb:nth-child(3){--j:3}.cr .xb:nth-child(4){--j:4}.cr .xb:nth-child(5){--j:5}.cr .xb:nth-child(6){--j:6}.cr .xb:nth-child(n+7){--j:7}
+.xs.dx .xb:nth-child(odd){--j:7}.xs.dx .xb:nth-child(even){--j:8}
+@keyframes xdrop{from{opacity:0;transform:translateY(-62vh)}to{opacity:1;transform:none}}
+@media(hover:hover){.scene:hover *{animation-play-state:paused!important}.scene:hover .h5:hover{animation-play-state:running!important}}
+
 @keyframes fi2{from{opacity:0}to{opacity:1}}
 }
 @media(hover:hover) and (min-width:820px){
