@@ -556,6 +556,8 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
   function bind(){
     document.addEventListener('pointerover',function(e){ upd(keyOf(e.target)); },true);
     document.addEventListener('pointerout',function(e){ upd(keyOf(e.relatedTarget)); },true);
+    document.addEventListener('focusin',function(e){ upd(keyOf(e.target)); },true);
+    document.addEventListener('focusout',function(e){ upd(keyOf(e.relatedTarget)); },true);
     document.addEventListener('pointerdown',function(e){
       if(keyOf(e.target)&&keyOf(e.target)!=='theme'&&keyOf(e.target)!=='card') press();
     },true);
