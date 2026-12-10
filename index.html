@@ -301,33 +301,6 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
     var dk = document.body.dataset.t === 'dark';
     var oldD = document.querySelector('svg.rgdesk'); if (oldD) oldD.remove();
     // desktop: no drawn outline around the panel (form sits directly on the panel)
-    // mobile: hand-drawn contour around the login card (the rounded sheet)
-    var oldC = document.querySelector('svg.rgcard'); if (oldC) oldC.remove();
-    if (window.innerWidth < 820){
-      var panel = document.querySelector('.panel');
-      var pr = panel.getBoundingClientRect();
-      var cw = pr.width, chh = pr.height;
-      if (cw > 40 && chh > 40){
-        var svgC = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svgC.setAttribute('class', 'rg rgcard');
-        svgC.setAttribute('width', cw); svgC.setAttribute('height', chh);
-        svgC.setAttribute('viewBox', '0 0 ' + cw + ' ' + chh);
-        svgC.style.cssText = 'position:absolute;left:' + (pr.left + window.scrollX) + 'px;top:' + (pr.top + window.scrollY) + 'px;pointer-events:none;z-index:3;overflow:hidden;display:block';
-        var rc = rough.svg(svgC);
-        var ci = 3.5, cr2 = 28;
-        var cd = 'M ' + ci + ' ' + chh +
-                 ' L ' + ci + ' ' + (ci + cr2) +
-                 ' Q ' + ci + ' ' + ci + ' ' + (ci + cr2) + ' ' + ci +
-                 ' L ' + (cw - ci - cr2) + ' ' + ci +
-                 ' Q ' + (cw - ci) + ' ' + ci + ' ' + (cw - ci) + ' ' + (ci + cr2) +
-                 ' L ' + (cw - ci) + ' ' + chh;
-        svgC.appendChild(rc.path(cd, {
-          stroke: ink(), strokeWidth: dk ? 1.4 : 1.6, roughness: 1, bowing: 1,
-          seed: 777, fill: 'none'
-        }));
-        document.body.appendChild(svgC);
-      }
-    }
     drawDoodles();
   }
 
