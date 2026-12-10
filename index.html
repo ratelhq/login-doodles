@@ -279,7 +279,7 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
       var fi = 2.5;
       var mob = window.innerWidth < 820;
       var dark = document.body.dataset.t === 'dark';
-      var fw = dark ? (mob ? 0.9 : 1.7) : (mob ? 0.5 : 1);
+      var fw = dark ? (mob ? 0.9 : 1.7) : 1;
       var hg = 8;
       var ow = mob ? 0.9 : 2;
       var fillNode = rsvg.path(rrect(pw - 2 * fi, ph - 2 * fi, Math.max(2, r - fi)), {
@@ -368,10 +368,19 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
   var PATCH='M492 584 L677 584 L677 648 L466 648 L466 636 L472 618 L480 598 L488 586 Z';
   var INK={light:'#2B5082',dark:'#95BAE8'};
   var EYE={light:'#111111',dark:'#E6E6E6'};
-  var LINES=['encore toi','j\'attends','sans blague','je regarde','vas-y','pas mal'];
+  var FONT='Comfortaa,system-ui,-apple-system,Segoe UI,sans-serif';
+  var L={
+    card:['tu hésites','alors ?','je patiente','intéressant','réfléchis','sans blague'],
+    google:['encore eux','évidemment','chez google','bien sûr'],
+    fp:['mauvais doigt','ton pouce','chiche','un doigt'],
+    guest:['courage','sans trace','déjà ?',"l'aventure"],
+    press:['aïe','clic','doucement','et voilà'],
+    theme:['ébloui ?','la nuit','tu vois ?','joli']
+  };
+  var KEYS=['google','fp','guest'];
   var NS='http://www.w3.org/2000/svg';
-  var host=null,svg=null,gW=null,tx=null,gT=null,tk=null,gF=null,patch=null,fThink=null,fUp=null;
-  var tlen=0,state='idle',inSheet=false,tickUp=false,timer=0,wordTimer=0,rt=0,lastSpeak=0,lastLine='';
+  var host=null,svg=null,gW=null,tx=null,gT=null,tk=null,gF=null,patch=null,fThink=null,fUp=null,btns=[];
+  var tlen=0,state='idle',inSheet=false,hoverKey=null,timer=0,wordTimer=0,rt=0,lastSpeak=0,lastLine='';
 
   function panel(){return document.querySelector('.panel');}
   function hero(){return document.querySelector('.panel > .heroB');}
@@ -402,36 +411,32 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
     host.className='rbub';
     host.setAttribute('aria-hidden','true');
     svg=el('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',focusable:'false'});
-    // word
     gW=el('g',{'class':'w'});
-    tx=el('text',{x:'584',y:'358','text-anchor':'middle','dominant-baseline':'middle','font-family':'Cabin Sketch','font-weight':'700','font-size':'128','stroke-width':'2','stroke-linejoin':'round'});
-    tx.textContent=LINES[0];
+    tx=el('text',{x:'584',y:'358','text-anchor':'middle','dominant-baseline':'middle','font-family':FONT,'font-weight':'700','font-size':'84','letter-spacing':'-0.5'});
+    tx.textContent=L.card[0];
     gW.appendChild(tx);
-    // tick
     gT=el('g',{'class':'t'});
     tk=el('path',{d:TICK,fill:'none','stroke-width':'6','stroke-linecap':'round','stroke-linejoin':'round'});
     gT.appendChild(tk);
-    // face
     gF=el('g',{'class':'face'});
     patch=el('path',{d:PATCH,stroke:'none'});
     gF.appendChild(patch);
     fThink=eye(gF,THINK); fThink.setAttribute('class','fst');
-    fUp=eye(gF,fUpPatchBug());
-    fUp.setAttribute('class','fst');
+    fUp=eye(gF,UP); fUp.setAttribute('class','fst');
     svg.appendChild(gF); svg.appendChild(gW); svg.appendChild(gT);
     host.appendChild(svg);
     p.appendChild(host);
     tlen=tk.getTotalLength();
     tk.style.strokeDasharray=tlen+' '+tlen;
     tk.style.strokeDashoffset=tlen;
+    btns=[].slice.call(p.querySelectorAll('.sheet .btn'));
     paint();
   }
-  function fUpPatchBug(){return UP;}
 
   function paint(){
     if(!svg) return;
     var c=ink(), e=eyeInk(), bg=getComputedStyle(panel()).backgroundColor;
-    tx.setAttribute('fill',c); tx.setAttribute('stroke',c);
+    tx.setAttribute('fill',c);
     tk.setAttribute('stroke',c);
     patch.setAttribute('fill',bg);
     var kids=fThink.querySelectorAll('path,circle'), i;
@@ -461,77 +466,104 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
   function setWord(txt){
     tx.removeAttribute('transform');
     tx.textContent=txt;
-    var bb=tx.getBBox(), maxW=430;
+    var bb=tx.getBBox(), maxW=470;
     var s=Math.min(1,maxW/Math.max(bb.width,1));
     if(s<1) tx.setAttribute('transform','translate(584 358) scale('+s.toFixed(3)+') translate(-584 -358)');
   }
-  function pick(){
-    var l=LINES[Math.floor(Math.random()*LINES.length)];
-    if(l===lastLine) l=LINES[(LINES.indexOf(l)+1)%LINES.length];
+  function pick(k){
+    var a=L[k]||L.card;
+    var l=a[Math.floor(Math.random()*a.length)];
+    if(l===lastLine&&a.length>1) l=a[(a.indexOf(l)+1)%a.length];
     lastLine=l; return l;
   }
-
-  function idle(){
-    clearTimeout(timer); clearTimeout(wordTimer);
-    state='idle'; tickUp=false;
-    gW.classList.remove('on'); gT.classList.remove('on'); face('none');
+  function showWord(){
+    gW.classList.add('on');
+    if(!rm()){ tx.style.transform='scale(.95)'; requestAnimationFrame(function(){ tx.style.transform=''; }); }
   }
-  function speak(){
-    if(!inSheet||state==='tick') return;
-    setWord(pick());
-    state='talk';
-    if(rm()){ gW.classList.add('on'); }
-    else{ tx.style.transform='scale(.94)'; gW.classList.add('on'); requestAnimationFrame(function(){ tx.style.transform=''; }); }
-    face('up');
+  function say(k,gap){
+    var now=Date.now();
+    if(now-lastSpeak<gap) return;
+    if(!L[k]) return;
+    lastSpeak=now;
     clearTimeout(wordTimer);
+    setWord(pick(k));
+    state='talk'; face('up'); showWord();
     wordTimer=setTimeout(function(){
       gW.classList.remove('on');
       if(state==='talk'){ state=inSheet?'think':'idle'; face(inSheet?'think':'none'); }
-    },2700);
+    },2400);
   }
-  function enter(){
-    if(inSheet) return;
-    inSheet=true;
-    if(state==='tick') return;
-    state='think'; face('think');
-    var now=Date.now();
-    if(now-lastSpeak>12000){ lastSpeak=now; clearTimeout(timer); timer=setTimeout(speak,320); }
-  }
-  function leave(){
-    inSheet=false;
-    clearTimeout(timer); clearTimeout(wordTimer);
-    if(state==='tick') return;
+  function quiet(){
+    clearTimeout(wordTimer);
     gW.classList.remove('on');
-    state='idle'; face('none');
+    if(state!=='tick'){ state=inSheet?'think':'idle'; face(inSheet?'think':'none'); }
   }
+
+  function keyOf(t){
+    if(!t||!t.closest) return null;
+    if(t.closest('.tg')) return 'theme';
+    var b=t.closest('.sheet .btn');
+    if(b){ var i=btns.indexOf(b); return KEYS[i]||'card'; }
+    if(t.closest('.sheet')) return 'card';
+    return null;
+  }
+  function upd(k){
+    if(k===hoverKey) return;
+    hoverKey=k;
+    if(k){
+      inSheet=true;
+      if(state==='tick') return;
+      face('think');
+      say(k,1500);
+    }else{
+      inSheet=false;
+      if(state!=='tick'){ state='idle'; quiet(); }
+    }
+  }
+
+  function press(){
+    clearTimeout(wordTimer);
+    setWord(pick('press'));
+    state='press'; face('up'); showWord();
+    wordTimer=setTimeout(function(){
+      gW.classList.remove('on');
+      if(state==='press'){ state=inSheet?'think':'idle'; face(inSheet?'think':'none'); }
+    },1400);
+  }
+
   function submit(){
     clearTimeout(timer); clearTimeout(wordTimer);
-    state='tick'; tickUp=true;
-    gW.classList.remove('on'); gT.classList.remove('on');
-    face('up');
-    tk.style.transition='none'; tk.style.strokeDashoffset=tlen;
+    var wasPress=(state==='press');
+    state='tick';
     timer=setTimeout(function(){
-      gT.classList.add('on');
-      if(rm()){ tk.style.strokeDashoffset='0'; }
-      else{ void tk.getBoundingClientRect(); tk.style.transition='stroke-dashoffset .3s ease-out'; tk.style.strokeDashoffset='0'; }
+      gW.classList.remove('on');
+      gT.classList.remove('on'); face('up');
+      tk.style.transition='none'; tk.style.strokeDashoffset=tlen;
+      if(rm()){ gT.classList.add('on'); tk.style.strokeDashoffset='0'; }
+      else{
+        void tk.getBoundingClientRect();
+        gT.classList.add('on');
+        tk.style.transition='stroke-dashoffset .3s ease-out';
+        tk.style.strokeDashoffset='0';
+      }
       timer=setTimeout(function(){
-        gT.classList.remove('on'); tickUp=false;
+        gT.classList.remove('on');
         state=inSheet?'think':'idle'; face(inSheet?'think':'none');
-      },1600);
-    }, rm()?0:140);
+      },1700);
+    },wasPress?420:60);
   }
 
-  function isBtn(t){ return t&&t.closest&&t.closest('.sheet .btn'); }
-  function inCard(t){ return t&&t.closest&&t.closest('.sheet'); }
-
   function bind(){
-    var p=panel(); if(!p) return;
-    p.addEventListener('pointerover',function(e){ if(inCard(e.target)) enter(); });
-    p.addEventListener('pointerout',function(e){ if(inCard(e.target)&&!inCard(e.relatedTarget)) leave(); });
-    p.addEventListener('focusin',function(e){ if(isBtn(e.target)) enter(); });
-    p.addEventListener('focusout',function(e){ if(isBtn(e.target)&&!isBtn(e.relatedTarget)) leave(); });
-    p.addEventListener('pointerleave',function(){ leave(); });
-    p.addEventListener('click',function(e){ if(isBtn(e.target)) submit(); });
+    document.addEventListener('pointerover',function(e){ upd(keyOf(e.target)); },true);
+    document.addEventListener('pointerout',function(e){ upd(keyOf(e.relatedTarget)); },true);
+    document.addEventListener('pointerdown',function(e){
+      if(keyOf(e.target)&&keyOf(e.target)!=='theme'&&keyOf(e.target)!=='card') press();
+    },true);
+    document.addEventListener('click',function(e){
+      if(!e.target.closest) return;
+      if(e.target.closest('.sheet .btn')) submit();
+      else if(e.target.closest('.tg')){ lastSpeak=0; setTimeout(function(){ say('theme',0); },80); }
+    },true);
   }
 
   function init(){
@@ -540,7 +572,7 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
     addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(place,120); });
     var img=hero(); if(img) img.addEventListener('load',place);
     new MutationObserver(function(){ paint(); place(); }).observe(document.body,{attributes:true,attributeFilter:['data-t']});
-    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ place(); setWord(LINES[0]); });
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ place(); setWord(L.card[0]); });
   }
   if(document.readyState==='complete') init(); else addEventListener('load',init);
 })();
