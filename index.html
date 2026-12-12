@@ -191,6 +191,7 @@ body{background:var(--pg);color:var(--tx)}
  .scene:before{background:url(wm-light.svg?v=3) top center/cover no-repeat}
  [data-t=dark] .scene:before{background:url(wm-dark.svg?v=3) top center/cover no-repeat}
 }
+
 </style>
 </head><body data-t="dark"><div class="page"><div class="scene"></div><div class="panel"><img class="heroB" src="palette/light/umbrella-wide.png" alt=""><div class="bar" id="bar"><button class="bk" aria-label="Retour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="sp"></span><span class="demo wb">demo</span><span class="tg" aria-label="Thème"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></i></span></div>
 <div class="col"><div class="cardwrap"><div class="sheet"><div class="hd"><h1>Bienvenue</h1><p class="sub">Votre semaine, prête à se remplir.</p></div><button class="btn wb g"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.500c3.500 0 6.600 1.200 9.100 3.600l6.800-6.800C35.800 2.400 30.300 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.100C12.400 13.600 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.500 5.800c4.400-4.100 7.100-10.100 7.100-17.500z"/><path fill="#FBBC05" d="M10.500 28.700A14.500 14.500 0 0 1 9.500 24c0-1.600.3-3.200.8-4.700l-7.900-6.100A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.400 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span class="tx"><b>Continuer avec Google</b></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><div class="row"><button class="btn wb "><span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 11v3a6 6 0 0 1-1 3M8 14a4 4 0 0 1 8 0M5 16a7 7 0 0 1 14-3M7 6.500A8 8 0 0 1 20 11"/></svg></span><span class="tx"><b>Connexion par Empreinte</b><small>Capteur biométrique</small></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><button class="btn wb "><span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 11l2 2 4-4"/></svg></span><span class="tx"><b>Naviguer en invité</b><small>Accès direct sans compte</small></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div></div></div><script>
@@ -620,12 +621,17 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
  /* fit the smallest visible viewport, so browser chrome never clips the card */
  .page{height:100vh!important;height:100svh!important;min-height:0!important}
  .col{min-height:100vh!important;min-height:100svh!important}
- /* the doodle field dissolves into the card instead of stopping at a hard line */
+ /* seam A: the stickers run under the sheet and its rounded corners clip them */
  .cardwrap{position:relative!important}
  .cardwrap .sheet{position:relative!important}
- .cardwrap .sheet::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;pointer-events:none;z-index:4;
-   background:linear-gradient(to bottom,rgba(245,245,247,0) 0%,rgba(245,245,247,.32) 45%,rgba(245,245,247,.85) 82%,rgba(245,245,247,1) 100%)}
- [data-t=dark] .cardwrap .sheet::before{background:linear-gradient(to bottom,rgba(18,18,18,0) 0%,rgba(18,18,18,.32) 45%,rgba(18,18,18,.85) 82%,rgba(18,18,18,1) 100%)}
-}
+
+/* top bar: one ring only (black in light, white in dark), inset from both sides, same on mobile and desktop */
+.bar{left:26px!important;right:26px!important;top:22px!important}
+.bar .bk{border:1.5px solid #111!important}
+.bar .demo{border-color:#111!important;background:var(--pg)!important}
+.bar .demo::after{display:none!important;content:none!important}
+[data-t=dark] .bar .bk{border-color:#fff!important}
+[data-t=dark] .bar .demo{border-color:#fff!important}
+@media(max-width:819px){.bar{left:20px!important;right:20px!important;top:16px!important}}
 </style>
 </body></html>
