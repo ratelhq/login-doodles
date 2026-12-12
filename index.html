@@ -181,7 +181,7 @@ body{background:var(--pg);color:var(--tx)}
 
 .scene{padding:0!important;background:var(--sc);display:block;overflow:hidden}
 .scene>*{display:none!important}
-.scene:before{content:"";position:absolute;inset:0;pointer-events:none;background:url(wall-light.svg?v=3) center/cover no-repeat}
+.scene:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:url(wall-light.svg?v=3) center/cover no-repeat}
 [data-t=dark] .scene:before{background:url(wall-dark.svg?v=3) center/cover no-repeat}
 @media(max-width:819px){
  body,.page,.scene,.panel,.sheet,.cardwrap{background:var(--pg)!important}
@@ -192,6 +192,20 @@ body{background:var(--pg);color:var(--tx)}
  [data-t=dark] .scene:before{background:url(wm-dark.svg?v=3) top center/cover no-repeat}
 }
 
+
+/* ===== saying: Arabic line in the doodle field (?saying=1..4 pick a face) ===== */
+@font-face{font-family:'Aref Ruqaa Ink';src:url(palette/fonts/aref-ruqaa-ink-arabic.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Mirza';src:url(palette/fonts/mirza-arabic.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Alkalami';src:url(palette/fonts/alkalami-arabic.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Katibeh';src:url(palette/fonts/katibeh-arabic.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+.say{position:fixed;display:grid;place-items:center;pointer-events:none;z-index:0;direction:rtl;text-align:center}
+.say span{display:block;white-space:nowrap;line-height:1.9;padding:0 .15em;color:#a9a9ac;opacity:1;-webkit-font-smoothing:antialiased;font-size:clamp(26px,7.2vw,36px)}
+.say.f1 span{font-family:'SayingRuqaa',serif;font-size:clamp(30px,8.2vw,42px);line-height:1.95}
+.say.f2 span{font-family:'Mirza',serif;font-size:clamp(34px,9.2vw,47px);line-height:1.9}
+.say span{font-family:'Alkalami',serif;font-size:clamp(29px,7.9vw,40px);line-height:1.85}
+.say.f4 span{font-family:'Katibeh',serif;font-size:clamp(28px,7.6vw,38px);line-height:1.9}
+[data-t=dark] .say span{color:#6e6e6e;opacity:1}
+@media(min-width:820px){.say span{font-size:38px}.say.f1 span{font-size:39px}.say.f2 span{font-size:40px}.say.f3 span{font-size:37px}.say.f4 span{font-size:40px}}
 </style>
 </head><body data-t="dark"><div class="page"><div class="scene"></div><div class="panel"><img class="heroB" src="palette/light/umbrella-wide.png" alt=""><div class="bar" id="bar"><button class="bk" aria-label="Retour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="sp"></span><span class="demo wb">demo</span><span class="tg" aria-label="Thème"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></i></span></div>
 <div class="col"><div class="cardwrap"><div class="sheet"><div class="hd"><h1>Bienvenue</h1><p class="sub">Votre semaine, prête à se remplir.</p></div><button class="btn wb g"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.500c3.500 0 6.600 1.200 9.100 3.600l6.800-6.800C35.800 2.400 30.300 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.100C12.400 13.600 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.500 5.800c4.400-4.100 7.100-10.100 7.100-17.500z"/><path fill="#FBBC05" d="M10.500 28.700A14.500 14.500 0 0 1 9.500 24c0-1.600.3-3.200.8-4.700l-7.900-6.100A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.400 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span class="tx"><b>Continuer avec Google</b></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><div class="row"><button class="btn wb "><span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 11v3a6 6 0 0 1-1 3M8 14a4 4 0 0 1 8 0M5 16a7 7 0 0 1 14-3M7 6.500A8 8 0 0 1 20 11"/></svg></span><span class="tx"><b>Connexion par Empreinte</b><small>Capteur biométrique</small></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><button class="btn wb "><span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 11l2 2 4-4"/></svg></span><span class="tx"><b>Naviguer en invité</b><small>Accès direct sans compte</small></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div></div></div><script>
@@ -635,5 +649,105 @@ svg.rg{position:absolute;left:0;top:0;pointer-events:none;display:block;overflow
 [data-t=dark] .bar .bk{border-color:#fff!important}
 [data-t=dark] .bar .demo{border-color:#fff!important}
 @media(max-width:819px){.bar{left:20px!important;right:20px!important;top:16px!important}}
+
+/* peekers: line-drawn humans leaning over the form's top edge (?peek=1) */
+.peek{position:absolute;left:0;right:0;bottom:100%;display:flex;justify-content:center;pointer-events:none;z-index:2;--ol:#8d8d8d}
+[data-t=dark] .peek{--ol:#7a7a7a}
+.peek svg{display:block;width:300px;height:auto;overflow:visible}
+@media(min-width:820px){.peek svg{width:360px}}
 </style>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('peek')==='0') return;
+  var wrap=document.querySelector('.cardwrap'); if(!wrap) return;
+  var sheet=wrap.querySelector('.sheet')||wrap;
+  var bw=parseFloat(getComputedStyle(sheet).borderTopWidth)||0;
+  var d=document.createElement('div'); d.className='peek';
+  var RAIL=94;
+  var HI='style="fill:var(--pg);stroke:var(--ol);stroke-width:1.4"';
+  var LO='style="fill:none;stroke:var(--ol);stroke-width:.9"';
+
+  function figure(o){
+    var x=o.x, r=o.r, hy=o.hy, g='';
+    var ry=r*0.82, tilt=o.tilt||-7, up=o.up||0;
+    var shl=hy+ry*0.95;
+    var ey=RAIL-r*0.62, hnd=RAIL-r*0.26;
+    g+='<path '+HI+' d="M'+(x-r*1.72)+' '+RAIL+
+      'C'+(x-r*1.5)+' '+(shl+r*0.55)+' '+(x-r*0.7)+' '+(shl+r*0.14-up)+' '+(x+r*0.1)+' '+(shl+r*0.12-up)+
+      'C'+(x+r*0.95)+' '+(shl+r*0.1)+' '+(x+r*1.5)+' '+(shl+r*0.75)+' '+(x+r*1.62)+' '+RAIL+'Z"/>';
+    g+='<path '+LO+' d="M'+(x+r*1.02)+' '+(shl+r*0.4)+'C'+(x+r*1.34)+' '+(shl+r*0.95)+' '+(x+r*1.44)+' '+(RAIL-6)+' '+(x+r*1.4)+' '+(RAIL-2)+'"/>';
+    g+='<path '+LO+' d="M'+(x-r*0.34)+' '+(hy+ry*0.86)+'q'+(r*0.34)+' '+(r*0.24)+' '+(r*0.68)+' 0"/>';
+    g+='<g transform="rotate('+tilt+' '+x+' '+hy+')"><path '+HI+' d="M'+(x-r)+' '+hy+
+      'C'+(x-r)+' '+(hy-ry*1.15)+' '+(x-r*0.46)+' '+(hy-ry*1.32)+' '+x+' '+(hy-ry*1.3)+
+      'C'+(x+r*0.46)+' '+(hy-ry*1.28)+' '+(x+r)+' '+(hy-ry*1.05)+' '+(x+r)+' '+hy+
+      'C'+(x+r)+' '+(hy+ry*0.95)+' '+(x+r*0.44)+' '+(hy+ry*1.12)+' '+x+' '+(hy+ry*1.1)+
+      'C'+(x-r*0.44)+' '+(hy+ry*1.08)+' '+(x-r)+' '+(hy+ry*0.85)+' '+(x-r)+' '+hy+'Z"/>';
+    g+='<path '+LO+' d="M'+(x-r*0.94)+' '+(hy-ry*0.32)+'q'+(r*0.1)+' '+(r*-0.48)+' '+(r*0.46)+' '+(r*-0.76)+'" stroke-width="1.3"/>';
+    g+='<path '+LO+' d="M'+(x-r*0.62)+' '+(hy-ry*0.74)+'q'+(r*0.34)+' '+(r*-0.46)+' '+(r*0.78)+' '+(r*-0.46)+'" stroke-width="1.25"/>';
+    g+='<path '+LO+' d="M'+(x-r*0.12)+' '+(hy-ry*1.02)+'q'+(r*0.4)+' '+(r*-0.26)+' '+(r*0.84)+' '+(r*-0.12)+'" stroke-width="1.2"/>';
+    g+='<path '+LO+' d="M'+(x+r*0.34)+' '+(hy-ry*0.9)+'q'+(r*0.3)+' '+(r*-0.1)+' '+(r*0.48)+' '+(r*0.14)+'" stroke-width="1.15"/>';
+    g+='<path '+LO+' d="M'+(x-r*0.9)+' '+(hy-ry*0.46)+'q'+(r*-0.08)+' '+(r*0.4)+' '+(r*0.08)+' '+(r*0.7)+'" stroke-width="1"/>';
+    g+='<path '+HI+' d="M'+(x-r*0.98)+' '+(hy-ry*0.05)+'q'+(r*0.32)+' '+(r*0.1)+' '+(r*0.26)+' '+(r*0.44)+'q'+(r*0.02)+' '+(r*0.18)+' '+(r*0.24)+' '+(r*0.12)+'" stroke-width="1.3"/>';
+    g+='<path '+HI+' d="M'+(x+r*0.98)+' '+(hy-ry*0.05)+'q'+(r*0.32*-1)+' '+(r*0.1)+' '+(r*0.26*-1)+' '+(r*0.44)+'q'+(r*0.02*-1)+' '+(r*0.18)+' '+(r*0.24*-1)+' '+(r*0.12)+'" stroke-width="1.3"/>';
+    if(o.face){
+      g+='<path '+LO+' d="M'+(x+r*0.16)+' '+(hy-ry*0.42)+'q'+(r*0.5)+' '+(r*0.5)+' '+(r*0.2)+' '+(ry*1.02)+'" stroke-width="1"/>';
+      g+='<path '+LO+' d="M'+(x+r*0.72)+' '+(hy+ry*0.02)+'q'+(r*0.12)+' '+(r*0.12)+' '+(r*0.02)+' '+(r*0.22)+'" stroke-width="1"/>';
+    }
+    g+='</g>';
+    var ex=x-r*1.86, hx=x-r*0.95;
+    g+='<path '+HI+' d="M'+(x-r*1.4)+' '+(shl+r*0.45)+'C'+(x-r*1.75)+' '+(shl+r*1.1)+' '+(ex+r*0.12)+' '+(ey-3)+' '+(ex)+' '+(ey)+'" stroke-width="1.4"/>';
+    g+='<path '+HI+' d="M'+(ex)+' '+(ey)+'C'+(ex+r*0.5)+' '+(hnd+r*0.2)+' '+(hx-r*0.3)+' '+(hnd+r*0.1)+' '+(hx)+' '+(hnd)+'" stroke-width="1.4"/>';
+    g+='<path '+LO+' d="M'+(hx-r*0.16)+' '+(hnd-r*0.3)+'q'+(r*0.3)+' '+(r*0.1)+' '+(r*0.36)+' '+(r*0.34)+'" stroke-width="1.1"/>';
+    g+='<path '+LO+' d="M'+(hx-r*0.04)+' '+(RAIL-r*0.15)+'v'+(r*0.42)+'M'+(hx+r*0.14)+' '+(RAIL-r*0.18)+'v'+(r*0.42)+'M'+(hx+r*0.32)+' '+(RAIL-r*0.2)+'v'+(r*0.42)+'M'+(hx+r*0.48)+' '+(RAIL-r*0.22)+'v'+(r*0.36)+'" stroke-width=".85"/>';
+    if(o.handUp){
+      g+='<path '+HI+' d="M'+(x+r*1.06)+' '+(shl+r*0.3)+'C'+(x+r*1.5)+' '+(shl-r*0.5)+' '+(x+r*1.5)+' '+(hy-r*0.4)+' '+(x+r*1.32)+' '+(hy-r*0.95)+'" stroke-width="1.4"/>';
+      g+='<path '+LO+' d="M'+(x+r*1.32)+' '+(hy-r*0.95)+'q'+(r*0.1)+' '+(r*0.3)+' '+(r*0.3)+' '+(r*0.36)+'" stroke-width="1.1"/>';
+      g+='<path '+LO+' d="M'+(x+r*1.24)+' '+(hy-r*1.1)+'l'+(r*0.16)+' '+(r*0.2)+'M'+(x+r*1.38)+' '+(hy-r*1.02)+'l'+(r*0.16)+' '+(r*0.2)+'" stroke-width=".85"/>';
+    }
+    g+='<path '+LO+' d="M'+(x+r*0.6)+' '+(shl+r*0.55)+'l'+(r*0.26)+' '+(r*0.16)+'M'+(x+r*0.86)+' '+(shl+r*0.8)+'l'+(r*0.22)+' '+(r*0.14)+'" stroke-width=".8"/>';
+    return g;
+  }
+
+  var art='';
+  art+=figure({x:47,r:17,hy:44.9,up:2.2});
+  art+=figure({x:77,r:13.5,hy:48.6,tilt:-14,up:-1.6});
+  art+=figure({x:147,r:19,hy:47.4,up:3});
+  art+=figure({x:175,r:12.5,hy:51.4,tilt:-4});
+  art+=figure({x:199,r:16,hy:49.7,face:true,tilt:-16});
+  art+=figure({x:257,r:15,hy:50.5,tilt:-9});
+  if(!bw) art+='<path d="M6 93H294" style="fill:none;stroke:var(--ol);stroke-width:1.5" stroke-linecap="round"/>';
+  d.innerHTML='<svg viewBox="0 0 300 96" width="300" height="96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg>';
+  wrap.appendChild(d);
+})();
+
+</script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), mode=q.get('saying');
+  if(mode==='0') return;
+  var box=document.createElement('div');
+  box.className='say';
+  box.setAttribute('dir','rtl'); box.setAttribute('lang','ar');
+  box.innerHTML='<span>\u062e\u064a\u0631 \u0627\u0644\u0646\u0627\u0633 \u0623\u0646\u0641\u0639\u0647\u0645</span>';
+  document.body.appendChild(box);
+  function place(){
+    var bar=document.querySelector('.bar'), cw=document.querySelector('.cardwrap'), sc=document.querySelector('.scene');
+    var r;
+    if(innerWidth<820){
+      var bb=bar?bar.getBoundingClientRect():{bottom:74};
+      var top=bb.bottom+16, bottom=(cw?cw.getBoundingClientRect().top:innerHeight*0.545)-72;
+      r={left:0,top:top,width:innerWidth,height:Math.max(80,bottom-top)};
+    } else {
+      var sr=sc?sc.getBoundingClientRect():{left:0,top:0,width:innerWidth*0.75,height:innerHeight};
+      r={left:sr.left,top:sr.top+40,width:sr.width,height:sr.height-80};
+    }
+    box.style.left=r.left+'px'; box.style.top=r.top+'px';
+    box.style.width=r.width+'px'; box.style.height=r.height+'px';
+  }
+  place();
+  addEventListener('resize',place);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(place);
+})();
+</script>
 </body></html>
